@@ -1,0 +1,103 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "phononkit"
+version = "0.1.0"
+description = "A clean, modular Python library for phonon analysis"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Hexu"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+requires-python = ">=3.9,<3.15"
+dependencies = [
+    "numpy>=1.20.0",
+    "scipy>=1.7.0",
+    "ase>=3.22.0",
+    "phonopy>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "pyright>=1.1.0",
+    "sphinx>=5.0.0",
+    "sphinx-rtd-theme>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/phonontools/phonon_kit"
+Documentation = "https://phononkit.readthedocs.io/"
+Repository = "https://github.com/phonontools/phonon_kit.git"
+
+[tool.hatch.build.targets.wheel]
+packages = ["phononkit"]
+
+[tool.pyright]
+include = ["phononkit"]
+exclude = ["**/node_modules", "**/__pycache__", "**/.*"]
+defineConstant = { DEBUG = true }
+stubPath = ""
+pythonVersion = "3.9"
+pythonPlatform = "Darwin"
+typeCheckingMode = "strict"
+useLibraryCodeForTypes = false
+reportMissingImports = true
+reportMissingTypeStubs = false
+reportGeneralTypeIssues = true
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q --strict-markers --strict-config"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+]
+
+[tool.coverage.run]
+source = ["phononkit"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 88
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "C4", # flake8-comprehensions
+    "UP", # pyupgrade
+]
+ignore = [
+    "E501",  # line too long
+    "B008",  # do not perform function calls in argument defaults
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]
