@@ -7,7 +7,7 @@ different gauge conventions (R and r gauges).
 import numpy as np
 from ase import Atoms
 
-from phononkit.modes.mode import PhononMode
+from phononkit.modes.phonon_mode import PhononMode
 
 
 def transform_eigenvector_gauge(

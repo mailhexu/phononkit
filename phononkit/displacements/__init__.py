@@ -5,21 +5,23 @@ This module provides:
 - Thermal displacement pattern generation
 """
 
-from phononkit.displacements.generator import (
-    generate_displacement,
+from phononkit.displacements.mode_displacement import (
     generate_displaced_structure,
     generate_mode_displacement,
+    calculate_supercell_displacement,
+    generate_supercell_structure,
 )
-from phononkit.displacements.thermal import (
+from phononkit.displacements.thermal_displacement import (
     bose_einstein,
     generate_thermal_displacement,
     generate_thermal_structure,
 )
 
 __all__ = [
-    "generate_displacement",
     "generate_displaced_structure",
     "generate_mode_displacement",
+    "calculate_supercell_displacement",
+    "generate_supercell_structure",
     "bose_einstein",
     "generate_thermal_displacement",
     "generate_thermal_structure",

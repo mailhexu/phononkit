@@ -9,10 +9,8 @@ from ase import Atoms
 from typing import Dict, Optional
 
 from phononkit.analysis.structure import (
-    find_atomic_correspondence,
-    apply_atomic_mapping,
+    find_nearest_atoms,
 )
-
 
 def create_substitution_map(
     structure1: Atoms, structure2: Atoms, tol: float = 0.1
@@ -35,7 +33,7 @@ def create_substitution_map(
         >>> sub_map
         {'Ti': 'Zr', 'O': 'O'}
     """
-    mapping, _ = find_atomic_correspondence(structure1, structure2, tol)
+    mapping, _, _ = find_nearest_atoms(structure1, structure2)
 
     species1 = np.array(structure1.get_chemical_symbols())
     species2 = np.array(structure2.get_chemical_symbols())

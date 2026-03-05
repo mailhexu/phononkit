@@ -7,17 +7,24 @@ YAML files and convert them to PhononMode objects.
 import numpy as np
 from ase import Atoms
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
-from phononkit.modes.mode import PhononMode
-from phononkit.modes.collection import PhononModeCollection
+from phononkit.modes.phonon_mode import PhononMode
+from phononkit.modes.mode_collection import PhononModeCollection
 
 
-def load_from_phonopy_yaml(yaml_path: str) -> Tuple[Atoms, PhononModeCollection]:
+def load_from_phonopy_yaml(
+    yaml_path: str,
+    born_effective_charges: Optional[np.ndarray] = None,
+    epsilon: Optional[np.ndarray] = None,
+) -> Tuple[Atoms, PhononModeCollection]:
     """Load phonon data from a phonopy YAML file.
 
     Parameters:
         yaml_path: Path to phonopy YAML file
+        born_effective_charges: Born effective charges tensor, shape (n_atoms, 3, 3).
+                                Optional, used if not in YAML file.
+        epsilon: Dielectric tensor, shape (3, 3). Optional, used if not in YAML file.
 
     Returns:
         (structure, modes) - Tuple of atomic structure and PhononModeCollection
@@ -30,6 +37,10 @@ def load_from_phonopy_yaml(yaml_path: str) -> Tuple[Atoms, PhononModeCollection]
         >>> structure, modes = load_from_phonopy_yaml('mesh.yaml')
         >>> len(modes)
         20
+        >>> # With NAC parameters
+        >>> born = np.array([[[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0]]])
+        >>> eps = np.eye(3) * 5.0
+        >>> structure, modes = load_from_phonopy_yaml('mesh.yaml', born, eps)
     """
     try:
         import phonopy
@@ -39,6 +50,18 @@ def load_from_phonopy_yaml(yaml_path: str) -> Tuple[Atoms, PhononModeCollection]
         )
 
     phonopy_obj = phonopy.load(yaml_path, produce_fc=True)
+
+    if born_effective_charges is not None and epsilon is not None:
+        unit_conv = phonopy_obj.unit_conversion_factor
+        volume = phonopy_obj.primitive.volume
+        nac_factor = 4.0 * np.pi / volume * (unit_conv ** 2)
+        
+        nac_params = {
+            "born": born_effective_charges,
+            "dielectric": epsilon,
+            "factor": nac_factor,
+        }
+        phonopy_obj.nac_params = nac_params
 
     primitive = phonopy_obj.primitive
     structure = Atoms(

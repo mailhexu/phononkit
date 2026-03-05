@@ -7,8 +7,11 @@ This module provides:
 """
 
 from phononkit.analysis.structure import (
-    find_atomic_correspondence,
-    apply_atomic_mapping,
+    create_atom_mapping,
+    create_enhanced_atom_mapping,
+    align_structures_by_com,
+    project_out_acoustic_modes,
+    decompose_displacement_to_modes,
 )
 from phononkit.analysis.substitution import (
     create_substitution_map,

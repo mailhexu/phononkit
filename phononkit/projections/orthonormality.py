@@ -7,7 +7,7 @@ properly orthonormal within numerical tolerance.
 import numpy as np
 from ase import Atoms
 
-from phononkit.modes.mode import PhononMode
+from phononkit.modes.phonon_mode import PhononMode
 
 
 def verify_orthonormality(

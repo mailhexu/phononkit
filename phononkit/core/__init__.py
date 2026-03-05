@@ -11,26 +11,6 @@ from phononkit.core.types import (
     SupercellData,
     QpointGridData,
 )
-from phononkit.core.constants import (
-    AMU,
-    H,
-    HBAR,
-    KB,
-    ME,
-    BOHR,
-    C,
-    RY,
-    ANGSTROM_TO_METER,
-    METER_TO_ANGSTROM,
-    THZ_TO_JOULE,
-    JOULE_TO_THZ,
-    THZ_TO_MEV,
-    MEV_TO_THZ,
-    AMU_TO_KG,
-    KG_TO_AMU,
-    ANGSTROM_INV_TO_METER_INV,
-    PI,
-)
 
 __all__ = [
     # Type definitions
@@ -39,23 +19,6 @@ __all__ = [
     "ProjectionResult",
     "SupercellData",
     "QpointGridData",
-    # Constants
-    "AMU",
-    "H",
-    "HBAR",
-    "KB",
-    "ME",
-    "BOHR",
-    "C",
-    "RY",
-    "ANGSTROM_TO_METER",
-    "METER_TO_ANGSTROM",
-    "THZ_TO_JOULE",
-    "JOULE_TO_THZ",
-    "THZ_TO_MEV",
-    "MEV_TO_THZ",
-    "AMU_TO_KG",
-    "KG_TO_AMU",
-    "ANGSTROM_INV_TO_METER_INV",
+    "THZ_TO_EV",
     "PI",
 ]

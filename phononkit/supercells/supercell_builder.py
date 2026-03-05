@@ -8,7 +8,7 @@ import numpy as np
 from ase import Atoms
 from typing import Tuple, Optional
 
-from phononkit.modes.mode import PhononMode
+from phononkit.modes.phonon_mode import PhononMode
 from phononkit.qpoints.commensurate import is_commensurate_qpoint
 
 

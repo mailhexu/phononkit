@@ -8,7 +8,7 @@ import numpy as np
 from ase import Atoms
 from typing import List, Union
 
-from phononkit.modes.mode import PhononMode
+from phononkit.modes.phonon_mode import PhononMode
 
 
 class PhononModeCollection:
@@ -50,6 +50,17 @@ class PhononModeCollection:
     def eigenvectors(self) -> np.ndarray:
         """Array of eigenvectors for all modes, shape (n_modes, n_atoms*3)."""
         return np.array([mode.eigenvector for mode in self.modes])
+
+    @property
+    def qpoints(self) -> np.ndarray:
+        """Array of unique q-points in the collection, shape (n_qpoints, 3)."""
+        if not self.modes:
+            return np.zeros((0, 3))
+        
+        # Use rounding to handle floating point precision
+        q_list = [tuple(np.round(mode.qpoint, 8)) for mode in self.modes]
+        unique_q = sorted(list(set(q_list)))
+        return np.array(unique_q)
 
     def filter_by_frequency(
         self, freq_min: float = -np.inf, freq_max: float = np.inf

@@ -9,10 +9,13 @@ from phononkit.analysis import analyze_irreps
 @pytest.mark.integration
 def test_tmfeo3_irreps_labels(test_data_dir):
     """Test that irreps labels for TmFeO3 match reference data."""
+    import os
     # Use the file from Refs instead of test_data_dir if needed
     yaml_path = (
         "/Users/hexu/projects/phonon_kit/Refs/TmFeO3_phonon/TmFeO3_phononpy_params.yaml"
     )
+    if not os.path.exists(yaml_path):
+        pytest.skip(f"TmFeO3 reference file not found at {yaml_path}")
 
     # Load phonopy object
     ph = phonopy.load(yaml_path, produce_fc=True)

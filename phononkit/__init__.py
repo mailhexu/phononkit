@@ -25,11 +25,15 @@ __version__ = "0.1.0"
 
 from typing import Optional, List
 
-from phononkit.modes import PhononMode, PhononModeCollection
-from phononkit.displacements import (
-    generate_displacement,
+from phononkit.modes.phonon_mode import PhononMode
+from phononkit.modes.mode_collection import PhononModeCollection
+from phononkit.displacements.mode_displacement import (
     generate_displaced_structure,
     generate_mode_displacement,
+    calculate_supercell_displacement,
+    generate_supercell_structure,
+)
+from phononkit.displacements.thermal_displacement import (
     generate_thermal_displacement,
     generate_thermal_structure,
 )
@@ -40,6 +44,7 @@ from phononkit.io import (
     save_mcif_file,
 )
 from phononkit.supercells import (
+    Supercell,
     build_supercell,
     build_supercell_for_qpoint,
     create_supercell_mode,
@@ -49,6 +54,7 @@ from phononkit.qpoints import (
     find_commensurate_qpoints,
     validate_supercell_commensurability,
 )
+from phononkit.calculators import PhonopyCalculator, load_phonopy_calculator
 
 
 def generate_structure_for_mode(
@@ -151,19 +157,23 @@ __all__ = [
     "PhononMode",
     "PhononModeCollection",
     "generate_structure_for_mode",  # Simple API
-    "generate_displacement",
     "generate_displaced_structure",
     "generate_mode_displacement",
+    "calculate_supercell_displacement",
+    "generate_supercell_structure",
     "generate_thermal_displacement",
     "generate_thermal_structure",
     "load_from_phonopy_yaml",
     "create_mode_from_phonopy_data",
     "export_to_mcif",
     "save_mcif_file",
+    "Supercell",
     "build_supercell",
     "build_supercell_for_qpoint",
     "create_supercell_mode",
     "is_commensurate_qpoint",
     "find_commensurate_qpoints",
     "validate_supercell_commensurability",
+    "PhonopyCalculator",
+    "load_phonopy_calculator",
 ]

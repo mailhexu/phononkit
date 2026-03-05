@@ -8,7 +8,7 @@ import numpy as np
 from ase import Atoms
 from typing import Tuple
 
-from phononkit.modes.mode import PhononMode
+from phononkit.modes.phonon_mode import PhononMode
 
 
 def calculate_phase_factors(
@@ -78,7 +78,7 @@ def create_supercell_mode(mode: PhononMode, supercell_matrix: np.ndarray) -> Pho
     Returns:
         New PhononMode for the supercell structure
     """
-    from phononkit.supercells.builder import build_supercell
+    from phononkit.supercells.supercell_builder import build_supercell
 
     supercell_structure = build_supercell(mode.structure, supercell_matrix)
 

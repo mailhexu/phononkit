@@ -9,8 +9,8 @@ import numpy as np
 from ase import Atoms
 from typing import TextIO, List, Optional
 
-from phononkit.modes.mode import PhononMode
-from phononkit.modes.collection import PhononModeCollection
+from phononkit.modes.phonon_mode import PhononMode
+from phononkit.modes.mode_collection import PhononModeCollection
 
 
 def write_mcif_header(output: TextIO, title: str, cell: Atoms):
@@ -21,13 +21,9 @@ def write_mcif_header(output: TextIO, title: str, cell: Atoms):
         title: Title of the crystal structure
         cell: Atomic structure with cell parameters
     """
-    output.write("_cell_length_a_b_c_alpha_beta\n")
-    output.write(f"{cell.cell[0]:.6f} ")
-    output.write(f"{cell.cell[1]:.6f} ")
-    output.write(f"{cell.cell[2]:.6f} ")
-    output.write(f"{cell.cell[3]:.6f} ")
-    output.write(f"{cell.cell[4]:.6f} ")
-    output.write(f"{cell.cell[5]:.6f}\n")
+    a, b, c, alpha, beta, gamma = cell.get_cell_lengths_and_angles()
+    output.write("_cell_length_a_b_c_alpha_beta_gamma\n")
+    output.write(f"{a:.6f} {b:.6f} {c:.6f} {alpha:.6f} {beta:.6f} {gamma:.6f}\n")
     output.write("_cell_volume\n")
     volume = np.linalg.det(cell.cell)
     output.write(f"{volume:.6f}\n")
@@ -71,7 +67,7 @@ def write_mcif_atoms(output: TextIO, structure: Atoms):
     output.write("_space_group_symop\n")
 
 
-def write_mode_dispacement(
+def write_mode_displacement(
     output: TextIO, mode: PhononMode, mode_idx: int, amplitude: float
 ) -> None:
     """Write mode displacement data to MCIF format.
@@ -83,15 +79,15 @@ def write_mode_dispacement(
         amplitude: Displacement amplitude
     """
     n_atoms = mode.n_atoms
-    eigenvector = mode.eigenvector.reshape(n_atoms, 3)
+    eigenvector = mode.eigenvector.reshape(n_atoms, 3).real
 
     output.write(f"_displacement_amplitude_{mode_idx + 1}\n")
-    output.write(f"{amplitude:.6f}\n")
+    output.write(f"{float(amplitude):.6f}\n")
     output.write(f"_displacement_cartesian_{mode_idx + 1}\n")
 
     for atom_idx in range(n_atoms):
         displacement = amplitude * eigenvector[atom_idx]
-        output.write(" ".join([f"{displacement[dim]:.8f}" for dim in range(3)]))
+        output.write(" ".join([f"{float(displacement[dim]):.8f}" for dim in range(3)]))
         output.write("\n")
 
 
@@ -127,7 +123,7 @@ def export_to_mcif(
     write_mcif_atoms(output, structure)
 
     for mode_idx, mode in enumerate(modes):
-        write_mode_dispacement(output, mode, mode_idx, amplitude=1.0)
+        write_mode_displacement(output, mode, mode_idx, amplitude=1.0)
 
     content = output.getvalue()
 

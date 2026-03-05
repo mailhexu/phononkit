@@ -9,8 +9,8 @@ import numpy as np
 from ase import Atoms
 from typing import List, Tuple
 
-from phononkit.modes.mode import PhononMode
-from phononkit.modes.collection import PhononModeCollection
+from phononkit.modes.phonon_mode import PhononMode
+from phononkit.modes.mode_collection import PhononModeCollection
 
 
 def find_degenerate_modes(

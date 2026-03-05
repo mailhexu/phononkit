@@ -7,8 +7,8 @@ This module provides:
 - Phonopy YAML loading
 """
 
-from phononkit.modes.mode import PhononMode
-from phononkit.modes.collection import PhononModeCollection
+from phononkit.modes.phonon_mode import PhononMode
+from phononkit.modes.mode_collection import PhononModeCollection
 from phononkit.modes.gauge import (
     transform_eigenvector_gauge,
     transform_phonon_mode_gauge,
