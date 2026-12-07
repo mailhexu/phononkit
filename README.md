@@ -123,6 +123,12 @@ pyright phononkit/
 ruff check phononkit/
 ```
 
+### Publishing to PyPI
+
+From the repository root, run `sh upload_to_pip.sh`. The script builds
+fresh distributions and runs Twine 7 or newer through `uvx`, using the
+`pypi` repository configured in `~/.pypirc`.
+
 ## Dependencies
 
 - numpy >= 1.20.0
