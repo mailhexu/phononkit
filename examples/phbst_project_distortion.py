@@ -16,9 +16,15 @@ def main() -> None:
     parser.add_argument("phbst", type=Path, help="ABINIT/anaddb *_PHBST.nc file")
     parser.add_argument(
         "--distorted", type=Path,
-        help="Fixed-cell distorted structure, in any atom order (default: make a 1x2x1 demo)",
+        help="Distorted supercell structure, in any atom order (default: make a 1x2x1 demo)",
+    )
+    parser.add_argument(
+        "--supercell-matrix", type=int, nargs=9, metavar="N",
+        help="Nine row-major entries of the unstrained reference matrix; required for strained input",
     )
     args = parser.parse_args()
+    if args.supercell_matrix is not None and args.distorted is None:
+        parser.error("--supercell-matrix requires --distorted")
 
     primitive, modes = load_from_phbst(args.phbst)
     inverse_cell = np.linalg.inv(primitive.cell.array)
@@ -26,14 +32,21 @@ def main() -> None:
         matrix = np.diag([1, 2, 1])
     else:
         distorted = read(args.distorted)
-        transform = distorted.cell.array @ inverse_cell
-        matrix = np.rint(transform).astype(int)
-        if not np.allclose(transform, matrix, atol=1e-6, rtol=0):
-            parser.error("distorted cell must be an unstrained integer supercell of the PHBST cell")
+        if not np.isfinite(distorted.cell.array).all() or distorted.cell.volume == 0:
+            parser.error("distorted structure must have a finite, nonsingular cell")
+        if args.supercell_matrix is not None:
+            matrix = np.array(args.supercell_matrix).reshape(3, 3)
+        else:
+            transform = distorted.cell.array @ inverse_cell
+            matrix = np.rint(transform).astype(int)
+            if not np.allclose(transform, matrix, atol=1e-6, rtol=0):
+                parser.error("cannot infer an integer reference cell; specify --supercell-matrix")
 
     n_cells = round(abs(np.linalg.det(matrix)))
     if n_cells == 0:
         parser.error("supercell matrix is singular")
+    if args.distorted is not None and len(distorted) != n_cells * len(primitive):
+        parser.error("reference supercell matrix does not match the distorted structure's atom count")
     reference = build_supercell(primitive, matrix)
     if args.distorted is None:
         distorted = reference.copy()
@@ -58,9 +71,14 @@ def main() -> None:
             "supply a complete mesh for the supercell"
         )
 
+    # Preserve fractional coordinates to remove the homogeneous cell deformation.
+    distorted.set_cell(reference.cell, scale_atoms=True, apply_constraint=False)
     mapping, _ = create_atom_mapping(reference, distorted, max_cost=0.5 * len(reference))
     # Unwrap atoms that crossed a periodic boundary, then form sqrt(m) * displacement.
     displacement, _ = find_mic(distorted.positions[mapping] - reference.positions, reference.cell)
+    if np.allclose(displacement, 0, atol=1e-12, rtol=0):
+        print("No internal displacement above 1e-12 Å in the reference cell.")
+        return
     shape = (n_cells, len(primitive), 3)
     weighted = (np.sqrt(reference.get_masses())[:, None] * displacement).reshape(shape)
     reduced_positions = (reference.positions @ inverse_cell).reshape(shape)
@@ -78,14 +96,14 @@ def main() -> None:
         coefficients = eigenvectors.conj() @ q_displacement.ravel()
         reconstruction += phase[:, :, None] * (coefficients @ eigenvectors).reshape(-1, 3)
 
-        fraction = np.vdot(coefficients, coefficients).real / total_squared if total_squared else 0
+        fraction = np.vdot(coefficients, coefficients).real / total_squared
         coordinates = ", ".join(f"{coordinate:g}" for coordinate in qpoint)
         print(f"\nq = ({coordinates}): {fraction:.2%} of squared mass-weighted distortion")
         print("Band  Frequency (THz)       Re(Q)       Im(Q)")
         for band, (mode, coefficient) in enumerate(zip(bands, coefficients), start=1):
             print(f"{band:4d}  {mode.frequency:15.4f}  {coefficient.real:10.6f}  {coefficient.imag:10.6f}")
 
-    residual = np.linalg.norm(weighted - reconstruction) / np.sqrt(total_squared) if total_squared else 0
+    residual = np.linalg.norm(weighted - reconstruction) / np.sqrt(total_squared)
     print(f"\nRelative mass-weighted reconstruction residual: {residual:.2e}")
 
 

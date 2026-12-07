@@ -127,14 +127,31 @@ uv run --locked --extra phbst python examples/phbst_project_distortion.py modes_
   --distorted distorted.extxyz
 ```
 
-The script infers the integer supercell matrix from the unstrained distorted
-cell. Atoms may be in any order: it matches each reference atom to one
-distorted atom of the same element by minimizing the total periodic distance.
-Use structures with the same composition and origin; large displacements
-that exchange equivalent sites can make the correspondence ambiguous.
-The PHBST must explicitly contain one full band set per commensurate q-point,
-modulo reciprocal lattice vectors. This band-path sample covers 1×2×1 but
-lacks a required q-point for 2×2×1.
+For an unstrained cell, the script infers the integer supercell matrix.
+Atoms may be in any order: it matches each reference atom to one distorted
+atom of the same element by minimizing the total periodic distance. Use
+structures with the same composition and origin; large displacements that
+exchange equivalent sites can make the correspondence ambiguous.
+
+#### Strained supercells
+
+Give the integer matrix of the reference supercell **before applying strain**.
+Pass its nine entries in row-major order. For example, for the non-diagonal
+reference matrix `[[1, 0, 0], [1, 2, 0], [0, 0, 1]]`:
+
+```bash
+uv run --locked --extra phbst python examples/phbst_project_distortion.py modes_PHBST.nc \
+  --distorted strained.extxyz --supercell-matrix 1 0 0 1 2 0 0 0 1
+```
+
+The script maps the distorted fractional coordinates into the reference
+cell before matching atoms. This removes homogeneous stretch and shear
+from the projection. The coefficients describe the remaining internal
+distortion in the PHBST reference basis, not modes recalculated at strain.
+
+The PHBST must explicitly contain one full band set per q-point commensurate
+with the reference matrix, modulo reciprocal lattice vectors. The band-path
+sample covers 1×2×1 but lacks a required q-point for 2×2×1.
 
 ## Data Files
 
