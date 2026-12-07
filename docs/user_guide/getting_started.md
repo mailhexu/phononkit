@@ -115,6 +115,24 @@ print(f"Atoms: {len(structure)}")
 print(f"Number of modes: {modes.n_modes}")
 ```
 
+### Loading ABINIT Phonon Bands
+
+Install the optional NetCDF reader with `pip install 'phononkit[phbst]'`.
+Pass an existing ABINIT/anaddb `*_PHBST.nc` file:
+
+```python
+from phononkit import load_from_phbst
+
+structure, modes = load_from_phbst("run_PHBST.nc")
+print(structure.get_chemical_formula(), modes.n_modes)
+```
+
+Frequencies are in THz. Eigenvectors use the same phase convention as the
+Phonopy loader, following [Symphon's PHBST conversion](https://github.com/mailhexu/symphon/blob/main/symphon/io_phbst.py),
+with masses taken from the file. The loader imports only the stored q-points;
+a band path is not a full q-mesh and the file does not supply force constants.
+Separate direction-dependent Γ data are not imported.
+
 ### Filtering Modes
 
 ```python

@@ -44,4 +44,6 @@ Structural and symmetry analysis.
 ## [io](../phononkit/io)
 Data import and export.
 - `phonopy_loader.py`: Integration with phonopy YAML.
+- `phbst_loader.py`: `load_from_phbst(path)` returns an ASE structure and a
+  `PhononModeCollection` from ABINIT/anaddb PHBST NetCDF. Requires the `phbst` extra.
 - `mcif.py`: Export to modulated CIF format.

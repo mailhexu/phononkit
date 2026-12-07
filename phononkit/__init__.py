@@ -38,6 +38,7 @@ from phononkit.displacements.thermal_displacement import (
     generate_thermal_structure,
 )
 from phononkit.io import (
+    load_from_phbst,
     load_from_phonopy_yaml,
     create_mode_from_phonopy_data,
     export_to_mcif,
@@ -163,6 +164,7 @@ __all__ = [
     "generate_supercell_structure",
     "generate_thermal_displacement",
     "generate_thermal_structure",
+    "load_from_phbst",
     "load_from_phonopy_yaml",
     "create_mode_from_phonopy_data",
     "export_to_mcif",

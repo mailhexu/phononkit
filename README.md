@@ -59,6 +59,7 @@ phononkit/
 │   └── symmetry.py        # Irreps analysis (placeholder)
 └── io/                 # Layer 2: Data I/O
     ├── phonopy_loader.py # Load from phonopy YAML
+    ├── phbst_loader.py   # Load from ABINIT PHBST NetCDF
     └── mcif.py            # MCIF export (placeholder)
 
 tests/                  # Test suite (mirrors package structure)
@@ -105,6 +106,9 @@ displacement = generate_mode_displacement(low_freq_modes[0], amplitude=1.0)
 # Generate thermal displacement pattern at 300K
 thermal_disp = generate_thermal_displacement(modes, temperature=300)
 ```
+
+For ABINIT/anaddb `*_PHBST.nc` files, install `phononkit[phbst]` and use
+[`load_from_phbst`](docs/user_guide/getting_started.md#loading-abinit-phonon-bands).
 
 ## Development
 
