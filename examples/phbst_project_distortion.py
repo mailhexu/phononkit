@@ -1,6 +1,9 @@
-"""Project a distorted supercell onto every commensurate PHBST mode."""
+"""Write a CSV projection row for every commensurate PHBST mode."""
 
 import argparse
+import csv
+import sys
+from contextlib import redirect_stdout
 from pathlib import Path
 
 import numpy as np
@@ -73,38 +76,44 @@ def main() -> None:
 
     # Preserve fractional coordinates to remove the homogeneous cell deformation.
     distorted.set_cell(reference.cell, scale_atoms=True, apply_constraint=False)
-    mapping, _ = create_atom_mapping(reference, distorted, max_cost=0.5 * len(reference))
+    with redirect_stdout(sys.stderr):
+        mapping, _ = create_atom_mapping(reference, distorted, max_cost=0.5 * len(reference))
     # Unwrap atoms that crossed a periodic boundary, then form sqrt(m) * displacement.
     displacement, _ = find_mic(distorted.positions[mapping] - reference.positions, reference.cell)
     if np.allclose(displacement, 0, atol=1e-12, rtol=0):
-        print("No internal displacement above 1e-12 Å in the reference cell.")
-        return
+        print("No internal displacement above 1e-12 Å in the reference cell.", file=sys.stderr)
+        displacement.fill(0)
     shape = (n_cells, len(primitive), 3)
     weighted = (np.sqrt(reference.get_masses())[:, None] * displacement).reshape(shape)
     reduced_positions = (reference.positions @ inverse_cell).reshape(shape)
     reconstruction = np.zeros(shape, dtype=complex)
     total_squared = np.vdot(weighted, weighted).real
 
-    print(f"Projecting {len(reference)} atoms onto {len(blocks)} commensurate q-points")
+    table = csv.writer(sys.stdout, lineterminator="\n")
+    table.writerow([
+        "qx", "qy", "qz", "band", "frequency_thz",
+        "Q_real_angstrom_sqrt_amu", "Q_imag_angstrom_sqrt_amu", "weight_percent",
+    ])
     for start in blocks.values():
         qpoint = modes[start].qpoint
-        # PHBST eigenvectors use the Phonopy convention: phase at R + tau, not just R.
-        phase = np.exp(2j * np.pi * (reduced_positions @ qpoint)) / np.sqrt(n_cells)
-        q_displacement = np.einsum("ca,cad->ad", phase.conj(), weighted)
         bands = modes.modes[start:start + bands_per_qpoint]
-        eigenvectors = np.array([mode.eigenvector for mode in bands])
-        coefficients = eigenvectors.conj() @ q_displacement.ravel()
-        reconstruction += phase[:, :, None] * (coefficients @ eigenvectors).reshape(-1, 3)
+        if total_squared:
+            # PHBST eigenvectors use the Phonopy convention: phase at R + tau, not just R.
+            phase = np.exp(2j * np.pi * (reduced_positions @ qpoint)) / np.sqrt(n_cells)
+            q_displacement = np.einsum("ca,cad->ad", phase.conj(), weighted)
+            eigenvectors = np.array([mode.eigenvector for mode in bands])
+            coefficients = eigenvectors.conj() @ q_displacement.ravel()
+            reconstruction += phase[:, :, None] * (coefficients @ eigenvectors).reshape(-1, 3)
+        else:
+            coefficients = np.zeros(len(bands), dtype=complex)
 
-        fraction = np.vdot(coefficients, coefficients).real / total_squared
-        coordinates = ", ".join(f"{coordinate:g}" for coordinate in qpoint)
-        print(f"\nq = ({coordinates}): {fraction:.2%} of squared mass-weighted distortion")
-        print("Band  Frequency (THz)       Re(Q)       Im(Q)")
         for band, (mode, coefficient) in enumerate(zip(bands, coefficients), start=1):
-            print(f"{band:4d}  {mode.frequency:15.4f}  {coefficient.real:10.6f}  {coefficient.imag:10.6f}")
+            weight = 100 * abs(coefficient)**2 / total_squared if total_squared else ""
+            table.writerow([*qpoint, band, mode.frequency, coefficient.real, coefficient.imag, weight])
 
-    residual = np.linalg.norm(weighted - reconstruction) / np.sqrt(total_squared)
-    print(f"\nRelative mass-weighted reconstruction residual: {residual:.2e}")
+    if total_squared:
+        residual = np.linalg.norm(weighted - reconstruction) / np.sqrt(total_squared)
+        print(f"Relative mass-weighted reconstruction residual: {residual:.2e}", file=sys.stderr)
 
 
 if __name__ == "__main__":

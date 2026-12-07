@@ -92,7 +92,7 @@ path instead of downloading either sample.
 Use the `LAO_PHBST.nc` downloaded in the [multi-q example above](#multiple-q-points-symphon-band-path):
 
 ```bash
-python examples/phbst_project_distortion.py "$sample_dir/LAO_PHBST.nc"
+python examples/phbst_project_distortion.py "$sample_dir/LAO_PHBST.nc" > projection.csv
 ```
 
 The script makes a 1×2×1 supercell and shifts the same basis atom by
@@ -102,21 +102,27 @@ q-point coordinates or indices. The uniform and alternating components
 have amplitudes of `0.01 Å` and `0.02 Å`, so their squared weights are 20%
 at Γ and 80% at X.
 
-```text
-Projecting 10 atoms onto 2 commensurate q-points
-q = (0, 0, 0): 20.00% of squared mass-weighted distortion
-q = (0, 0.5, 0): 80.00% of squared mass-weighted distortion
-Relative mass-weighted reconstruction residual: 6.28e-16
+`projection.csv` has 30 rows: 15 bands at each of Γ and X, including
+modes with zero projection. Its first row is:
+
+```csv
+qx,qy,qz,band,frequency_thz,Q_real_angstrom_sqrt_amu,Q_imag_angstrom_sqrt_amu,weight_percent
+0.0,0.0,0.0,1,-2.4594547117749768,1.6054070641226687e-06,0.0,2.8989451667522073e-09
 ```
 
-The full output includes each band's frequency and complex projection
-coefficient `Q` in `Å√amu`.
+Coordinates are reduced reciprocal coordinates, and band numbering starts
+at 1 within each q-point. `Q` is the complex mass-weighted coefficient in
+Å√amu. `weight_percent` is 100 × |Q|² divided by the squared mass-weighted
+norm of the entire distortion; summing it by q-point recovers 20% at Γ
+and 80% at X. If there is no internal displacement, all coefficients are
+zero and the weights are blank because the denominator is zero. Warnings
+and the reconstruction residual go to stderr, not into the CSV.
 
 To read your own distorted structure instead:
 
 ```bash
 python examples/phbst_project_distortion.py modes_PHBST.nc \
-  --distorted distorted.extxyz
+  --distorted distorted.extxyz > projection.csv
 ```
 
 For an unstrained cell, the script infers the integer supercell matrix.
@@ -133,7 +139,7 @@ reference matrix `[[1, 0, 0], [1, 2, 0], [0, 0, 1]]`:
 
 ```bash
 python examples/phbst_project_distortion.py modes_PHBST.nc \
-  --distorted strained.extxyz --supercell-matrix 1 0 0 1 2 0 0 0 1
+  --distorted strained.extxyz --supercell-matrix 1 0 0 1 2 0 0 0 1 > projection.csv
 ```
 
 The script maps the distorted fractional coordinates into the reference
