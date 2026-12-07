@@ -12,7 +12,7 @@ phononkit-project --help
 
 | Argument | Meaning |
 | --- | --- |
-| `PHBST` | ABINIT/anaddb phonon band structure file containing the reference primitive cell and modes. The file must contain the full set of q-points commensurate with the supercell; a band path generally does not. No q-point selection is needed. |
+| `PHBST` | ABINIT/anaddb phonon band structure file containing the reference primitive cell and modes. The command keeps only q-points that are both in the file and commensurate with the supercell. Partial coverage is allowed; if none match, the command exits with an error. No q-point selection is needed. |
 | `--distorted PATH` | Distorted supercell in an ASE-readable format, for example Extended XYZ. The atom counts by element must match the reference supercell; the atoms need not be in the same order. |
 | `--supercell-matrix` | Nine integers in row-major order. Diagonal and non-diagonal matrices are supported. With no matrix, the command infers it from the cell if the transform is close to integer. For a strained cell, supply the matrix of the **unstrained** reference supercell. |
 | `--demo` | Generate a distorted 1×2×1 supercell from `PHBST` instead of reading a structure. |
@@ -23,8 +23,8 @@ Use the same origin and cell basis for the reference and distorted structures. T
 ## Output
 
 - **Terminal:** One table per q-point, labeled in reduced reciprocal coordinates. Each row gives the one-based mode index, frequency in cm⁻¹, and the real and imaginary parts of the projection in Å√amu. Frequencies and projection components are shown to four and six decimal places, respectively.
-- **CSV:** Columns `qx,qy,qz`, `band` (one-based), `frequency_thz`, `Q_real_angstrom_sqrt_amu`, `Q_imag_angstrom_sqrt_amu`, and `weight_percent`. The percentage is the squared projection magnitude divided by the total squared mass-weighted internal displacement, times 100. If no internal displacement remains above the 10⁻¹² Å tolerance, coefficients are zero and percentages are blank.
-- **Diagnostics:** Standard error carries messages and, for nonzero internal displacement, the relative mass-weighted reconstruction residual. A small residual shows that the modes reconstruct the **matched** displacement; it does not validate the atom matching.
+- **CSV:** Columns `qx,qy,qz`, `band` (one-based), `frequency_thz`, `Q_real_angstrom_sqrt_amu`, `Q_imag_angstrom_sqrt_amu`, and `weight_percent`. The percentage is the squared projection magnitude divided by the total squared mass-weighted internal displacement, times 100. With partial coverage, the percentages are not renormalized to sum to 100%. If no internal displacement remains above the 10⁻¹² Å tolerance, coefficients are zero and percentages are blank.
+- **Diagnostics:** Standard error reports partial q-point coverage and, for nonzero internal displacement, the relative mass-weighted reconstruction residual using only the reported modes. Missing q-points can leave part of the displacement unreconstructed. The residual does not validate atom matching.
 
 See the [projection formula and units](user_guide/examples.md#projection-formula-and-units) for the phase convention and the units of the squared projection.
 

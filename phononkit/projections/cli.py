@@ -1,4 +1,4 @@
-"""Display the projection onto every commensurate PHBST mode."""
+"""Project onto the commensurate phonon modes available in a PHBST file."""
 
 import argparse
 import csv
@@ -73,10 +73,13 @@ def main() -> None:
             # The denominator of a commensurate q-point divides |det(matrix)|.
             key = tuple(np.rint(qpoint * n_cells).astype(int) % n_cells)
             blocks.setdefault(key, start)
-    if len(blocks) != n_cells:
-        parser.error(
-            f"PHBST covers {len(blocks)} of {n_cells} required commensurate q-points; "
-            "supply a complete mesh for the supercell"
+    if not blocks:
+        parser.error("PHBST contains no q-points commensurate with the reference supercell")
+    if len(blocks) < n_cells:
+        print(
+            f"Warning: PHBST covers {len(blocks)} of {n_cells} commensurate q-points; "
+            "projecting onto the available modes only.",
+            file=sys.stderr,
         )
 
     # Preserve fractional coordinates to remove the homogeneous cell deformation.

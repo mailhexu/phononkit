@@ -189,6 +189,13 @@ atom of the same element by minimizing the total periodic distance. Use
 structures with the same composition and origin; large displacements that
 exchange equivalent sites can make the correspondence ambiguous.
 
+Only commensurate q-points stored in the PHBST are used, counting
+reciprocal-lattice equivalents once. For example, with a 1×4×1 supercell
+the bundled file supplies Γ, `(0, 0.25, 0)`, and `(0, 0.5, 0)`, but not
+`(0, 0.75, 0)`. The command warns on stderr and reports only the available
+modes. The CSV percentages still refer to the full internal displacement
+and can sum to less than 100%.
+
 ### Strained supercells
 
 Give the integer matrix of the reference supercell **before applying strain**.
@@ -204,7 +211,3 @@ The script maps the distorted fractional coordinates into the reference
 cell before matching atoms. This removes homogeneous stretch and shear
 from the projection. The coefficients describe the remaining internal
 distortion in the PHBST reference basis, not modes recalculated at strain.
-
-The PHBST must explicitly contain one full band set per q-point commensurate
-with the reference matrix, modulo reciprocal lattice vectors. The band-path
-sample covers 1×2×1 but lacks a required q-point for 2×2×1.

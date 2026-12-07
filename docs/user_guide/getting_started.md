@@ -98,8 +98,8 @@ phononkit-project modes_PHBST.nc \
 The nine numbers are example entries in row-major order for the
 **unstrained** supercell matrix. The script removes homogeneous strain,
 then displays the mode indices, frequencies (cm⁻¹), and complex
-projections (Å√amu) in one table per commensurate q-point. The PHBST file
-must contain all those q-points. See the
+projections (Å√amu) in one table per commensurate q-point present in the
+PHBST file. If some are missing, the command warns and uses the rest. See the
 [distortion projection example](examples.md#project-a-distortion-onto-all-commensurate-phbst-modes)
 for a runnable sample and how to interpret the output.
 
