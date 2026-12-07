@@ -8,6 +8,7 @@ from ase.geometry import find_mic
 from ase.io import read
 
 from phononkit import build_supercell, load_from_phbst
+from phononkit.analysis import create_atom_mapping
 
 
 def main() -> None:
@@ -15,7 +16,7 @@ def main() -> None:
     parser.add_argument("phbst", type=Path, help="ABINIT/anaddb *_PHBST.nc file")
     parser.add_argument(
         "--distorted", type=Path,
-        help="Fixed-cell structure in ASE cell-major atom order (default: make a 1x2x1 demo)",
+        help="Fixed-cell distorted structure, in any atom order (default: make a 1x2x1 demo)",
     )
     args = parser.parse_args()
 
@@ -38,8 +39,8 @@ def main() -> None:
         distorted = reference.copy()
         # Same basis atom in both cells: +0.01 Å uniform and ±0.02 Å alternating.
         distorted.positions[::len(primitive), 0] += [0.03, -0.01]
-    if not np.array_equal(distorted.numbers, reference.numbers):
-        parser.error("distorted and reference structures must have the same atoms in the same order")
+    if not np.array_equal(np.sort(distorted.numbers), np.sort(reference.numbers)):
+        parser.error("distorted and reference structures must have the same chemical composition")
 
     bands_per_qpoint = 3 * len(primitive)
     blocks = {}
@@ -57,8 +58,9 @@ def main() -> None:
             "supply a complete mesh for the supercell"
         )
 
+    mapping, _ = create_atom_mapping(reference, distorted, max_cost=0.5 * len(reference))
     # Unwrap atoms that crossed a periodic boundary, then form sqrt(m) * displacement.
-    displacement, _ = find_mic(distorted.positions - reference.positions, reference.cell)
+    displacement, _ = find_mic(distorted.positions[mapping] - reference.positions, reference.cell)
     shape = (n_cells, len(primitive), 3)
     weighted = (np.sqrt(reference.get_masses())[:, None] * displacement).reshape(shape)
     reduced_positions = (reference.positions @ inverse_cell).reshape(shape)

@@ -127,12 +127,14 @@ uv run --locked --extra phbst python examples/phbst_project_distortion.py modes_
   --distorted distorted.extxyz
 ```
 
-The script infers the integer supercell matrix from the distorted cell. Use
-an unstrained supercell with the same atom order as ASE's cell-major
-`make_supercell` of the PHBST structure. Periodic wrapping is handled,
-but atoms are not remapped. The PHBST must explicitly contain one full band
-set per commensurate q-point, modulo reciprocal lattice vectors. This
-band-path sample covers 1×2×1 but lacks a required q-point for 2×2×1.
+The script infers the integer supercell matrix from the unstrained distorted
+cell. Atoms may be in any order: it matches each reference atom to one
+distorted atom of the same element by minimizing the total periodic distance.
+Use structures with the same composition and origin; large displacements
+that exchange equivalent sites can make the correspondence ambiguous.
+The PHBST must explicitly contain one full band set per commensurate q-point,
+modulo reciprocal lattice vectors. This band-path sample covers 1×2×1 but
+lacks a required q-point for 2×2×1.
 
 ## Data Files
 

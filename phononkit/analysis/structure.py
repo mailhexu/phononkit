@@ -490,7 +490,6 @@ def create_atom_mapping(
     pos1 = structure1.get_positions()
     pos2 = structure2.get_positions()
     cell = structure2.get_cell().array
-    cell_inv = np.linalg.inv(cell)
 
     # Helper function to check if species are compatible
     def species_compatible(sp1: str, sp2: str) -> bool:
@@ -506,13 +505,11 @@ def create_atom_mapping(
         return False
 
     # Calculate minimum image distances for compatible species pairs
-    for i in range(n):
-        for j in range(n):
-            if species_compatible(species1[i], species2[j]):
-                # Calculate minimum image distance
-                disp_vec = pos2[j] - pos1[i]
-                disp_vec -= np.round(disp_vec @ cell_inv) @ cell
-                cost_matrix[i, j] = np.linalg.norm(disp_vec)
+    for i, sp1 in enumerate(species1):
+        candidates = [j for j, sp2 in enumerate(species2) if species_compatible(sp1, sp2)]
+        if candidates:
+            _, distances = get_distances(pos1[i:i + 1], pos2[candidates], cell=cell, pbc=True)
+            cost_matrix[i, candidates] = distances[0]
 
     # Solve assignment problem
     row_ind, col_ind = linear_sum_assignment(cost_matrix)
