@@ -132,32 +132,32 @@ let $d_{\ell i\alpha}$ be its Cartesian displacement in Å along direction
 $\alpha$, after atom matching and removal of homogeneous strain. Subtract
 the center-of-mass displacement to obtain the internal displacement:
 
-$$
+```math
 \Delta u_{\ell i\alpha}
 = d_{\ell i\alpha}
 - \frac{\sum_{\ell',i'}m_{i'}\,d_{\ell'i'\alpha}}{\sum_{\ell',i'}m_{i'}}.
-$$
+```
 
 For band $\nu$ at reduced reciprocal q-point $\mathbf q$,
 the projection onto the unit-normalized PHBST eigenvector $e$ is
 
-$$
+```math
 Q_{\mathbf q\nu} =
 \frac{1}{\sqrt N}
 \sum_{\ell,i,\alpha} e_{i\alpha,\nu}^{*}(\mathbf q)
 \,\exp\!\left(-2\pi\mathrm{i}\,\mathbf q\cdot\mathbf s_{\ell i}\right)
 \,\sqrt{m_i}\,\Delta u_{\ell i\alpha}.
-$$
+```
 
 The asterisk denotes complex conjugation. $Q_{\mathbf q\nu}$ is a
 complex coefficient in **Å√amu**. The squared projection is the
 squared magnitude, not the complex square:
 
-$$
+```math
 |Q_{\mathbf q\nu}|^2
 = (\operatorname{Re} Q_{\mathbf q\nu})^2 + (\operatorname{Im} Q_{\mathbf q\nu})^2
 \qquad [\mathrm{Å^2\,amu}].
-$$
+```
 
 At Γ, the script sets the projections of the rigid translational acoustic
 modes to exactly zero. In the example these are modes 4–6. Soft optical
@@ -166,10 +166,10 @@ modes at Γ and finite-q modes are not suppressed.
 The CSV column `weight_percent` reports this quantity as a percentage of
 the total squared mass-weighted **internal** displacement:
 
-$$
+```math
 100\,\frac{|Q_{\mathbf q\nu}|^2}
 {\displaystyle\sum_{\ell,i,\alpha}m_i\,|\Delta u_{\ell i\alpha}|^2}.
-$$
+```
 
 For example, mode 2 at X has $Q \approx 0.261645 + 0\,\mathrm{i}$ Å√amu,
 so its squared projection is approximately **0.068458 Å² amu** and its
