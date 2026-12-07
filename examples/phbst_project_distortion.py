@@ -1,0 +1,91 @@
+"""Project a distorted supercell onto every commensurate PHBST mode."""
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+from ase.geometry import find_mic
+from ase.io import read
+
+from phononkit import build_supercell, load_from_phbst
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("phbst", type=Path, help="ABINIT/anaddb *_PHBST.nc file")
+    parser.add_argument(
+        "--distorted", type=Path,
+        help="Fixed-cell structure in ASE cell-major atom order (default: make a 1x2x1 demo)",
+    )
+    args = parser.parse_args()
+
+    primitive, modes = load_from_phbst(args.phbst)
+    inverse_cell = np.linalg.inv(primitive.cell.array)
+    if args.distorted is None:
+        matrix = np.diag([1, 2, 1])
+    else:
+        distorted = read(args.distorted)
+        transform = distorted.cell.array @ inverse_cell
+        matrix = np.rint(transform).astype(int)
+        if not np.allclose(transform, matrix, atol=1e-6, rtol=0):
+            parser.error("distorted cell must be an unstrained integer supercell of the PHBST cell")
+
+    n_cells = round(abs(np.linalg.det(matrix)))
+    if n_cells == 0:
+        parser.error("supercell matrix is singular")
+    reference = build_supercell(primitive, matrix)
+    if args.distorted is None:
+        distorted = reference.copy()
+        # Same basis atom in both cells: +0.01 Å uniform and ±0.02 Å alternating.
+        distorted.positions[::len(primitive), 0] += [0.03, -0.01]
+    if not np.array_equal(distorted.numbers, reference.numbers):
+        parser.error("distorted and reference structures must have the same atoms in the same order")
+
+    bands_per_qpoint = 3 * len(primitive)
+    blocks = {}
+    for start in range(0, modes.n_modes, bands_per_qpoint):
+        qpoint = modes[start].qpoint
+        # ASE's supercell lattice is matrix @ primitive.cell; require matrix @ q to be integer.
+        periodicity = matrix @ qpoint
+        if np.allclose(periodicity, np.rint(periodicity), atol=1e-6, rtol=0):
+            # The denominator of a commensurate q-point divides |det(matrix)|.
+            key = tuple(np.rint(qpoint * n_cells).astype(int) % n_cells)
+            blocks.setdefault(key, start)
+    if len(blocks) != n_cells:
+        parser.error(
+            f"PHBST covers {len(blocks)} of {n_cells} required commensurate q-points; "
+            "supply a complete mesh for the supercell"
+        )
+
+    # Unwrap atoms that crossed a periodic boundary, then form sqrt(m) * displacement.
+    displacement, _ = find_mic(distorted.positions - reference.positions, reference.cell)
+    shape = (n_cells, len(primitive), 3)
+    weighted = (np.sqrt(reference.get_masses())[:, None] * displacement).reshape(shape)
+    reduced_positions = (reference.positions @ inverse_cell).reshape(shape)
+    reconstruction = np.zeros(shape, dtype=complex)
+    total_squared = np.vdot(weighted, weighted).real
+
+    print(f"Projecting {len(reference)} atoms onto {len(blocks)} commensurate q-points")
+    for start in blocks.values():
+        qpoint = modes[start].qpoint
+        # PHBST eigenvectors use the Phonopy convention: phase at R + tau, not just R.
+        phase = np.exp(2j * np.pi * (reduced_positions @ qpoint)) / np.sqrt(n_cells)
+        q_displacement = np.einsum("ca,cad->ad", phase.conj(), weighted)
+        bands = modes.modes[start:start + bands_per_qpoint]
+        eigenvectors = np.array([mode.eigenvector for mode in bands])
+        coefficients = eigenvectors.conj() @ q_displacement.ravel()
+        reconstruction += phase[:, :, None] * (coefficients @ eigenvectors).reshape(-1, 3)
+
+        fraction = np.vdot(coefficients, coefficients).real / total_squared if total_squared else 0
+        coordinates = ", ".join(f"{coordinate:g}" for coordinate in qpoint)
+        print(f"\nq = ({coordinates}): {fraction:.2%} of squared mass-weighted distortion")
+        print("Band  Frequency (THz)       Re(Q)       Im(Q)")
+        for band, (mode, coefficient) in enumerate(zip(bands, coefficients), start=1):
+            print(f"{band:4d}  {mode.frequency:15.4f}  {coefficient.real:10.6f}  {coefficient.imag:10.6f}")
+
+    residual = np.linalg.norm(weighted - reconstruction) / np.sqrt(total_squared) if total_squared else 0
+    print(f"\nRelative mass-weighted reconstruction residual: {residual:.2e}")
+
+
+if __name__ == "__main__":
+    main()

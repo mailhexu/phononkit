@@ -135,6 +135,8 @@ Separate direction-dependent Γ data are not imported.
 
 For runnable single- and multi-q-point examples using Symphon data, see the
 [PHBST modes example](../../examples/README.md#3-abinit-phbst-modes-phbst_modespy).
+To project a distorted supercell without selecting q-points manually, see
+[projection onto all commensurate PHBST modes](../../examples/README.md#4-project-a-distortion-onto-all-commensurate-phbst-modes).
 
 ### Filtering Modes
 

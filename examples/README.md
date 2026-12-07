@@ -95,6 +95,45 @@ Negative values denote imaginary frequencies. The file records the composition
 as `AlO3Y` despite its upstream filename. To use your own PHBST file, pass its
 path instead of downloading either sample.
 
+### 4. Project a Distortion onto All Commensurate PHBST Modes
+
+Use the `LAO_PHBST.nc` downloaded in the [multi-q example above](#multiple-q-points-symphon-band-path):
+
+```bash
+uv run --locked --extra phbst python examples/phbst_project_distortion.py "$sample_dir/LAO_PHBST.nc"
+```
+
+The script makes a 1×2×1 supercell and shifts the same basis atom by
+`+0.03 Å` and `−0.01 Å` in the two cells. It projects the difference
+between the distorted and reference structures without receiving any
+q-point coordinates or indices. The uniform and alternating components
+have amplitudes of `0.01 Å` and `0.02 Å`, so their squared weights are 20%
+at Γ and 80% at X.
+
+```text
+Projecting 10 atoms onto 2 commensurate q-points
+q = (0, 0, 0): 20.00% of squared mass-weighted distortion
+q = (0, 0.5, 0): 80.00% of squared mass-weighted distortion
+Relative mass-weighted reconstruction residual: 6.28e-16
+```
+
+The full output includes each band's frequency and complex projection
+coefficient `Q` in `Å√amu`.
+
+To read your own distorted structure instead:
+
+```bash
+uv run --locked --extra phbst python examples/phbst_project_distortion.py modes_PHBST.nc \
+  --distorted distorted.extxyz
+```
+
+The script infers the integer supercell matrix from the distorted cell. Use
+an unstrained supercell with the same atom order as ASE's cell-major
+`make_supercell` of the PHBST structure. Periodic wrapping is handled,
+but atoms are not remapped. The PHBST must explicitly contain one full band
+set per commensurate q-point, modulo reciprocal lattice vectors. This
+band-path sample covers 1×2×1 but lacks a required q-point for 2×2×1.
+
 ## Data Files
 
 The `data/` directory contains real phonopy YAML files:
