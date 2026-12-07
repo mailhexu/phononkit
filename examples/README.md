@@ -1,6 +1,6 @@
 # Phonon Kit Examples
 
-This directory contains practical examples demonstrating how to use phononkit with real phonopy data.
+This directory contains practical examples using real Phonopy and ABINIT data.
 
 ## Available Examples
 
@@ -35,6 +35,30 @@ python examples/mode_decomposition.py
 ```bash
 python examples/supercell_analysis.py
 ```
+
+### 3. ABINIT PHBST Modes (`phbst_modes.py`)
+
+Print the frequencies, in THz, at the first stored q-point of a PHBST file.
+Run from the PhononKit repository root with `uv` and `curl` to use Symphon's
+1T-MoS₂ sample:
+
+```bash
+sample_dir=$(mktemp -d)
+curl -fsSL -o "$sample_dir/run_PHBST.nc" \
+  https://raw.githubusercontent.com/mailhexu/symphon/26605e2b7e0a62ba0a2317ca63163e900d7db002/examples/1_basic_anaddb/MoS2_1T/run_PHBST.nc
+uv run --locked --extra phbst python examples/phbst_modes.py "$sample_dir/run_PHBST.nc"
+```
+
+```text
+MoS2: 3 atoms, 9 modes
+First q-point (reduced coordinates): (0, 0, 0)
+Band  Frequency (THz)
+   1           0.0000
+```
+
+The sample contains only Γ. The table shows three zero-frequency acoustic
+modes and six optical modes from 6.4001 to 11.3152 THz. To use your own
+PHBST file, pass its path instead of downloading the sample.
 
 ## Data Files
 

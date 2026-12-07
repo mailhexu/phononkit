@@ -133,6 +133,9 @@ with masses taken from the file. The loader imports only the stored q-points;
 a band path is not a full q-mesh and the file does not supply force constants.
 Separate direction-dependent Γ data are not imported.
 
+For a complete run with Symphon's MoS₂ sample, see the
+[PHBST modes example](../../examples/README.md#3-abinit-phbst-modes-phbst_modespy).
+
 ### Filtering Modes
 
 ```python
