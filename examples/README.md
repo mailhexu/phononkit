@@ -38,9 +38,13 @@ python examples/supercell_analysis.py
 
 ### 3. ABINIT PHBST Modes (`phbst_modes.py`)
 
-Print the frequencies, in THz, at the first stored q-point of a PHBST file.
-Run from the PhononKit repository root with `uv` and `curl` to use Symphon's
-1T-MoS₂ sample:
+Print the frequencies, in THz, at selected q-points in a PHBST file.
+Run these examples from the PhononKit repository root with `uv` and `curl`.
+
+#### Single q-point: 1T-MoS₂
+
+Without `--q-index`, the script prints the first stored q-point. Symphon's
+1T-MoS₂ sample contains only Γ.
 
 ```bash
 sample_dir=$(mktemp -d)
@@ -50,15 +54,39 @@ uv run --locked --extra phbst python examples/phbst_modes.py "$sample_dir/run_PH
 ```
 
 ```text
-MoS2: 3 atoms, 9 modes
-First q-point (reduced coordinates): (0, 0, 0)
+MoS2: 3 atoms, 9 modes (stored q-points: 1)
+
+q-point 0 (reduced coordinates): (0, 0, 0)
 Band  Frequency (THz)
    1           0.0000
 ```
 
-The sample contains only Γ. The table shows three zero-frequency acoustic
-modes and six optical modes from 6.4001 to 11.3152 THz. To use your own
-PHBST file, pass its path instead of downloading the sample.
+The table shows three zero-frequency acoustic modes and six optical modes
+from 6.4001 to 11.3152 THz.
+
+#### Multiple q-points: Symphon band path
+
+Pass zero-based indices in PHBST file order. In Symphon's 172-point sample,
+indices `0`, `20`, and `40` select Γ, X, and M, respectively.
+
+```bash
+sample_dir=$(mktemp -d)
+curl -fsSL -o "$sample_dir/LAO_PHBST.nc" \
+  https://raw.githubusercontent.com/mailhexu/symphon/26605e2b7e0a62ba0a2317ca63163e900d7db002/examples/4_multi_kpoint_anaddb/LAO_PHBST.nc
+uv run --locked --extra phbst python examples/phbst_modes.py "$sample_dir/LAO_PHBST.nc" --q-index 0 20 40
+```
+
+The script prints 15 bands at each selected q-point. Excerpt at X:
+
+```text
+q-point 20 (reduced coordinates): (0, 0.5, 0)
+Band  Frequency (THz)
+   1          -0.9849
+```
+
+Negative values denote imaginary frequencies. The file records the composition
+as `AlO3Y` despite its upstream filename. To use your own PHBST file, pass its
+path instead of downloading either sample.
 
 ## Data Files
 
