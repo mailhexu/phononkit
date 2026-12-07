@@ -96,9 +96,10 @@ def load_from_phonopy_yaml(
         for mode_idx in range(n_modes_per_q):
             if len(frequencies.shape) == 2:
                 freq = frequencies[q_idx, mode_idx]
-                # Eigenvectors shape is (n_qpoints, n_modes, n_modes)
-                # We need to extract the eigenvector for this mode
-                eigvec = eigenvectors[q_idx, mode_idx, :]
+                # Phonopy mesh convention: eigenvectors[q] has shape
+                # (3*n_atoms components, n_modes bands); the eigenvector
+                # of a mode is the COLUMN, not the row.
+                eigvec = eigenvectors[q_idx, :, mode_idx]
             else:
                 freq = frequencies[mode_idx]
                 eigvec = eigenvectors[:, mode_idx]
@@ -130,9 +131,13 @@ def create_mode_from_phonopy_data(
     """Create PhononModeCollection from phonopy data arrays.
 
     Parameters:
-        frequencies: Frequencies in THz, shape (n_modes,) or (n_qpoints, n_modes)
-        eigenvectors: Eigenvectors, shape (n_modes, n_atoms*3) or
-                      (n_qpoints, n_atoms, 3, n_modes)
+        frequencies: Frequencies in THz, shape (n_modes,) for a single
+                     q-point, or (1, n_modes)
+        eigenvectors: Eigenvectors in the phonopy column convention; the
+                      eigenvector of mode m is COLUMN m. Shape
+                      (3*n_atoms, n_modes) for a single q-point, or
+                      (n_qpoints, 3*n_atoms, n_modes) (only the first
+                      q-point is used).
         qpoint: Q-point in reduced coordinates, shape (3,)
         structure: Atomic structure
         gauge: Gauge convention ('R' or 'r'), default 'R'
@@ -141,21 +146,9 @@ def create_mode_from_phonopy_data(
         PhononModeCollection with all modes
 
     Examples:
-        >>> modes = create_mode_from_phonopy_data(freqs, eigvecs, q, atoms)
+        >>> modes = create_mode_from_phonopy_data(freqs, evecs, q, atoms)
     """
-    n_atoms = len(structure)
-
-    if len(frequencies.shape) == 1:
-        n_modes = frequencies.shape[0]
-        if eigenvectors.shape == (n_atoms * 3, n_modes):
-            eigenvectors = eigenvectors.T
-    else:
-        if len(frequencies.shape) == 2:
-            n_qpoints, n_modes = frequencies.shape
-            if eigenvectors.shape[0] == n_modes:
-                eigenvectors = eigenvectors.T
-        else:
-            n_modes = frequencies.shape[1]
+    n_modes = frequencies.shape[-1]
 
     modes_list: List[PhononMode] = []
 
@@ -165,7 +158,7 @@ def create_mode_from_phonopy_data(
             eigvec = eigenvectors[:, mode_idx]
         else:
             freq = frequencies[0, mode_idx]
-            eigvec = eigenvectors[:, :, mode_idx]
+            eigvec = eigenvectors[0, :, mode_idx]
 
         mode = PhononMode(
             frequency=float(freq),

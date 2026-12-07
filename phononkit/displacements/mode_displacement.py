@@ -16,7 +16,7 @@ def calculate_supercell_displacement(
     mode: PhononMode, 
     supercell: Optional[Union[Supercell, np.ndarray]] = None,
     amplitude: float = 1.0,
-    phase: complex = 1.0,
+    phase: complex = 1.0 + 0.0j,
     normalize: bool = True,
     qpoint: Optional[np.ndarray] = None,
     real_only: bool = False,
@@ -28,7 +28,8 @@ def calculate_supercell_displacement(
         supercell: Supercell object or 3x3 matrix for supercell construction.
                   If None, uses primitive cell (1x1x1).
         amplitude: Displacement amplitude in Angstroms
-        phase: Complex phase factor or phase angle in radians (if complex).
+        phase: Complex phase factor (default 1+0j, i.e. no rotation).
+               A float is interpreted as a phase angle in radians.
                If normalization is used, this defines the phase 
                of the largest displacement component.
         normalize: If True (default), use Phonopy-consistent normalization:
