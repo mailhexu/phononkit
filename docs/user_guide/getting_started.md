@@ -135,8 +135,23 @@ Separate direction-dependent Γ data are not imported.
 
 For runnable single- and multi-q-point examples using Symphon data, see the
 [PHBST modes example](../../examples/README.md#3-abinit-phbst-modes-phbst_modespy).
-To project a distorted supercell without selecting q-points manually, see
-[projection onto all commensurate PHBST modes](../../examples/README.md#4-project-a-distortion-onto-all-commensurate-phbst-modes).
+
+### Projecting a Strained Supercell
+
+From the PhononKit repository root, install the checkout with
+`python -m pip install -e '.[phbst]'`. Given `modes_PHBST.nc` for the
+unstrained reference and `strained.extxyz` for the distorted supercell, run:
+
+```bash
+python examples/phbst_project_distortion.py modes_PHBST.nc \
+  --distorted strained.extxyz --supercell-matrix 1 0 0 1 2 0 0 0 1
+```
+
+The nine numbers are the rows of the **unstrained** supercell matrix.
+The script removes homogeneous strain, then reports mode coefficients
+at every commensurate q-point. The PHBST file must contain all those points.
+For sample data and output, see the
+[distortion projection example](../../examples/README.md#4-project-a-distortion-onto-all-commensurate-phbst-modes).
 
 ### Filtering Modes
 
