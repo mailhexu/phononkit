@@ -144,20 +144,56 @@ Index  Frequency (cm^-1)       Projection (Å√amu)
    15           796.9222     0.000000  +0.000000i
 ```
 
-The index starts at 1 within each q-point. The projection is the complex
-mass-weighted coefficient `Q`, in Å√amu. Small coefficients can round to
-zero on screen. For an unrounded table with frequencies in THz, use `--csv`:
+The index starts at 1 within each q-point. Small coefficients can round
+to zero on screen. For an unrounded table with frequencies in THz, use `--csv`:
 
 ```bash
 python examples/phbst_project_distortion.py "$sample_dir/LAO_PHBST.nc" --csv > projection.csv
 ```
 
-In the CSV, `weight_percent` is 100 × |Q|² divided by the squared
-mass-weighted norm of the entire distortion. If there is no internal
-displacement, the coefficients are zero and the weights are blank.
+### Projection formula and units
+
+Let $N$ be the number of primitive cells in the supercell. For atom $i$
+in cell $\ell$, let $m_i$ be its mass in amu, $\mathbf{s}_{\ell i}$
+its reference position in reduced primitive-cell coordinates, and
+$\Delta u_{\ell i\alpha}$ its Cartesian displacement in Å along
+direction $\alpha$, after atom matching and removal of homogeneous
+strain. For band $\nu$ at reduced reciprocal q-point $\mathbf q$,
+the projection onto the unit-normalized PHBST eigenvector $e$ is
+
+$$
+Q_{\mathbf q\nu} =
+\frac{1}{\sqrt N}
+\sum_{\ell,i,\alpha} e_{i\alpha,\nu}^{*}(\mathbf q)
+\,\exp\!\left(-2\pi\mathrm{i}\,\mathbf q\cdot\mathbf s_{\ell i}\right)
+\,\sqrt{m_i}\,\Delta u_{\ell i\alpha}.
+$$
+
+The asterisk denotes complex conjugation. $Q_{\mathbf q\nu}$ is a
+complex coefficient in **Å√amu**. The squared projection is the
+squared magnitude, not the complex square:
+
+$$
+|Q_{\mathbf q\nu}|^2
+= (\operatorname{Re} Q_{\mathbf q\nu})^2 + (\operatorname{Im} Q_{\mathbf q\nu})^2
+\qquad [\mathrm{Å^2\,amu}].
+$$
+
+The CSV column `weight_percent` reports this quantity as a percentage of
+the total squared mass-weighted displacement:
+
+$$
+100\,\frac{|Q_{\mathbf q\nu}|^2}
+{\displaystyle\sum_{\ell,i,\alpha}m_i\,|\Delta u_{\ell i\alpha}|^2}.
+$$
+
+For example, mode 2 at X has $Q \approx 0.261645 + 0\,\mathrm{i}$ Å√amu,
+so its squared projection is approximately **0.068458 Å² amu** and its
+weight is **77.00%** of the whole distortion. If the internal displacement
+is zero, all coefficients are zero and the CSV leaves weights blank.
 Warnings and the reconstruction residual go to stderr in either format.
 
-To read your own distorted structure instead:
+### Use your own distorted structure
 
 ```bash
 python examples/phbst_project_distortion.py modes_PHBST.nc \
