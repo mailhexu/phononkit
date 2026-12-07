@@ -30,10 +30,10 @@ dependencies = [
     "scipy>=1.7.0",
     "ase>=3.22.0",
     "phonopy>=2.0.0",
+    "netCDF4",
 ]
 
 [project.optional-dependencies]
-phbst = ["netCDF4"]
 dev = [
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",

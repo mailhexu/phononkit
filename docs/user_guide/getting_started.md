@@ -65,10 +65,9 @@ Open `stable_gamma.mcif` in a viewer that supports modulated CIF, such as VESTA.
   force constants or force data needed to build its dynamical matrix. A
   structure-only YAML is not enough. Choose q-points and frequency bounds
   appropriate to your calculation.
-- **ABINIT:** Install the [`phbst` extra](installation.md) and pass a PHBST
-  NetCDF file from `anaddb`. The loader uses the stored q-points and masses;
-  it does not interpolate, load separate directional Γ corrections, or
-  provide a force-constant model.
+- **ABINIT:** Pass a PHBST NetCDF file from `anaddb`. The loader uses the stored
+  q-points and masses; it does not interpolate, load separate directional Γ
+  corrections, or provide a force-constant model.
 
 ### Loading ABINIT phonon bands
 
@@ -88,9 +87,8 @@ q-points. Frequencies are in THz.
 
 ### Projecting a strained supercell
 
-Run this from the repository root with the `phbst` extra installed. Supply
-`modes_PHBST.nc` for the unstrained reference and `strained.extxyz` for
-the distorted supercell:
+Run this from the repository root. Supply `modes_PHBST.nc` for the
+unstrained reference and `strained.extxyz` for the distorted supercell:
 
 ```bash
 phononkit-project modes_PHBST.nc \

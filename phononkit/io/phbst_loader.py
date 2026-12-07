@@ -14,13 +14,10 @@ def load_from_phbst(path: Union[str, Path]) -> Tuple[Atoms, PhononModeCollection
     """Return the structure and modes at the q-points stored in a PHBST file.
 
     Frequencies are in THz. Eigenvectors are unit-normalized, mass-weighted,
-    and use the same gauge as the Phonopy YAML loader. Requires the ``phbst``
-    extra. Direction-dependent Γ corrections stored separately are not read.
+    and use the same gauge as the Phonopy YAML loader. Direction-dependent Γ
+    corrections stored separately are not read.
     """
-    try:
-        from netCDF4 import Dataset
-    except ImportError as exc:
-        raise ImportError("PHBST support requires `pip install 'phononkit[phbst]'`.") from exc
+    from netCDF4 import Dataset
 
     modes = []
     with Dataset(path) as dataset:

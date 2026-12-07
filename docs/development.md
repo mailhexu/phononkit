@@ -4,7 +4,7 @@ Run commands from the repository root in an activated virtual environment.
 For setup, see [Installation](user_guide/installation.md).
 
 ```bash
-python -m pip install -e '.[dev,phbst]'
+python -m pip install -e '.[dev]'
 python -m pytest tests/
 ```
 

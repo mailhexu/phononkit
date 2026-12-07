@@ -1,19 +1,19 @@
 import numpy as np
 import pytest
 from ase.units import Bohr
+from netCDF4 import Dataset
 
 from phononkit import load_from_phbst
 
 
 def test_load_phbst_preserves_masses_and_converts_non_gamma_mode(tmp_path):
-    netcdf = pytest.importorskip("netCDF4")
     path = tmp_path / "sample_PHBST.nc"
     displacements = np.zeros((2, 6, 6, 2))
     displacements[..., 0] = np.eye(6)
     displacements[1, 0, 0] = [0, 1]
     displacements[1, 0, 3] = [1, 0]
 
-    with netcdf.Dataset(path, "w") as dataset:
+    with Dataset(path, "w") as dataset:
         for name, length in {"atom": 2, "species": 2, "q": 2, "xyz": 3,
                              "mode": 6, "complex": 2}.items():
             dataset.createDimension(name, length)
