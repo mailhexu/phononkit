@@ -11,7 +11,7 @@ import phonopy
 import numpy as np
 
 # Path to your phonopy YAML file
-yaml_path = "examples/data/phonopy_params.yaml"
+yaml_path = "examples/phonopy/data/phonopy_params.yaml"
 
 print("Tutorial: Mesh Symmetry Options")
 print("=" * 50)

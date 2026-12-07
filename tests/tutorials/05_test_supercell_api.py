@@ -2,7 +2,7 @@
 
 import phononkit
 
-yaml_path = "examples/data/phonopy_params.yaml"
+yaml_path = "examples/phonopy/data/phonopy_params.yaml"
 
 print("Test 1: Primitive cell (no supercell)")
 print("-" * 50)

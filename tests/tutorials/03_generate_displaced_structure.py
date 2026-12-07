@@ -15,7 +15,7 @@ import phononkit
 from ase.io import write
 
 # Path to phonopy data
-yaml_path = "examples/data/phonopy_params.yaml"
+yaml_path = "examples/phonopy/data/phonopy_params.yaml"
 
 print("Tutorial: Generate Displaced Structure")
 print("=" * 50)

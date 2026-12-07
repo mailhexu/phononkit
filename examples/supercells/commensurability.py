@@ -6,7 +6,7 @@ This example demonstrates how to:
 - Apply phase factors to phonon modes in a supercell
 
 Usage:
-    python examples/supercell_analysis.py
+    python examples/supercells/commensurability.py
 """
 
 import numpy as np

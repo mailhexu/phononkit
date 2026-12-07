@@ -134,7 +134,7 @@ structure = phononkit.generate_structure_for_mode(
 ## Requirements
 
 - phonopy >= 2.0.0
-- A phonopy_params.yaml file (see examples/data/)
+- A phonopy_params.yaml file (see `examples/phonopy/data/`)
 
 ## More Examples
 

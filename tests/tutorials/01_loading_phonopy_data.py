@@ -10,7 +10,7 @@ Usage:
 import phonopy
 
 # Path to your phonopy YAML file
-yaml_path = "examples/data/phonopy_params.yaml"
+yaml_path = "examples/phonopy/data/phonopy_params.yaml"
 
 # Step 1: Load the phonopy object
 print("Step 1: Loading phonopy data...")

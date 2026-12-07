@@ -7,11 +7,11 @@ This example demonstrates how to:
 4. Export modes to MCIF format for visualization
 
 Usage:
-    python examples/mode_decomposition.py
+    python examples/phonopy/mode_decomposition.py
 
 Requirements:
     - phononkit installed
-    - A phonopy_params.yaml or phonopy.yaml file in examples/data/
+    - The bundled examples/phonopy/data/phonopy_params.yaml file
 """
 
 import numpy as np
@@ -30,7 +30,7 @@ def main():
 
     if not yaml_path.exists():
         print(f"ERROR: Data file not found: {yaml_path}")
-        print("Please ensure examples/data/phonopy_params.yaml exists")
+        print("Please ensure examples/phonopy/data/phonopy_params.yaml exists")
         return
 
     print("=" * 70)
@@ -86,7 +86,7 @@ def main():
         output_file = save_mcif_file(
             low_freq_modes,
             title="BaTiO3_LowFreqModes",
-            filename=str(Path(__file__).parent / "BaTiO3_low_freq.mcif"),
+            filename="BaTiO3_low_freq.mcif",
         )
         print(f"✓ Saved to: {output_file}")
         print(f"  You can visualize this file with VESTA or Jmol")

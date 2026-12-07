@@ -85,11 +85,15 @@ def main() -> None:
         mapping, _ = create_atom_mapping(reference, distorted, max_cost=0.5 * len(reference))
     # Unwrap atoms that crossed a periodic boundary, then form sqrt(m) * displacement.
     displacement, _ = find_mic(distorted.positions[mapping] - reference.positions, reference.cell)
+    masses = reference.get_masses()
+    # Remove rigid translation without suppressing finite-q acoustic distortions.
+    displacement -= np.average(displacement, axis=0, weights=masses)
     if np.allclose(displacement, 0, atol=1e-12, rtol=0):
         print("No internal displacement above 1e-12 Å in the reference cell.", file=sys.stderr)
         displacement.fill(0)
     shape = (n_cells, len(primitive), 3)
-    weighted = (np.sqrt(reference.get_masses())[:, None] * displacement).reshape(shape)
+    sqrt_masses = np.sqrt(masses)
+    weighted = (sqrt_masses[:, None] * displacement).reshape(shape)
     reduced_positions = (reference.positions @ inverse_cell).reshape(shape)
     reconstruction = np.zeros(shape, dtype=complex)
     total_squared = np.vdot(weighted, weighted).real
@@ -110,6 +114,16 @@ def main() -> None:
             q_displacement = np.einsum("ca,cad->ad", phase.conj(), weighted)
             eigenvectors = np.array([mode.eigenvector for mode in bands])
             coefficients = eigenvectors.conj() @ q_displacement.ravel()
+            if np.allclose(qpoint, np.rint(qpoint), atol=1e-6, rtol=0):
+                # Identify rigid Γ eigenvectors by their mass-weighted translation overlap.
+                translation = sqrt_masses[:len(primitive)]
+                translation = translation / np.linalg.norm(translation)
+                overlap = np.einsum(
+                    "bia,i->ba", eigenvectors.reshape(-1, len(primitive), 3),
+                    translation * phase[0] * np.sqrt(n_cells),
+                )
+                acoustic = np.isclose(np.linalg.norm(overlap, axis=1), 1.0, atol=1e-8, rtol=0)
+                coefficients[acoustic] = 0
             reconstruction += phase[:, :, None] * (coefficients @ eigenvectors).reshape(-1, 3)
         else:
             coefficients = np.zeros(len(bands), dtype=complex)

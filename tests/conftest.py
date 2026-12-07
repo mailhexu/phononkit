@@ -8,7 +8,7 @@ from pathlib import Path
 @pytest.fixture
 def test_data_dir() -> Path:
     """Path to test data directory."""
-    return Path(__file__).parent.parent / "examples" / "data"
+    return Path(__file__).parent.parent / "examples" / "phonopy" / "data"
 
 
 @pytest.fixture
