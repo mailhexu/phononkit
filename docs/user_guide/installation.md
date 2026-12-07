@@ -14,7 +14,7 @@ python -m pip install .
 ```
 
 PHBST loading and the `phononkit-project` command work with this installation.
-Run `phononkit-project --help` to see its options.
+See the [`phononkit-project` command reference](../phononkit-project.md) or run `phononkit-project --help`.
 
 Check that the environment can import the installed package. Run this
 from outside the checkout so the source tree cannot mask an install failure:
