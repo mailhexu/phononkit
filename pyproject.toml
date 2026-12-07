@@ -42,6 +42,9 @@ dev = [
     "sphinx-rtd-theme>=1.0.0",
 ]
 
+[project.scripts]
+phononkit-project = "phononkit.projections.cli:main"
+
 [project.urls]
 Homepage = "https://github.com/phonontools/phonon_kit"
 Documentation = "https://phononkit.readthedocs.io/"

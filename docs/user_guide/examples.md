@@ -64,13 +64,13 @@ file, pass its path instead of the bundled one.
 ### Project a distortion onto all commensurate PHBST modes
 
 ```bash
-python examples/phbst/project_distortion.py examples/phbst/LAO_PHBST.nc
+phononkit-project examples/phbst/LAO_PHBST.nc --demo
 ```
 
-The script makes a 1×2×1 supercell and shifts the same basis atom by
-`+0.03 Å` and `−0.01 Å` in the two cells. It projects the difference
-between the distorted and reference structures without receiving any
-q-point coordinates or indices. Before projection, the script removes
+With `--demo`, the command makes a 1×2×1 supercell and shifts the same
+basis atom by `+0.03 Å` and `−0.01 Å` in the two cells. It projects the
+difference between the distorted and reference structures without receiving
+any q-point coordinates or indices. Before projection, the command removes
 the mass-weighted rigid translation. The remaining squared weights are
 10.26% at Γ and 89.74% at X.
 
@@ -120,7 +120,7 @@ The index starts at 1 within each q-point. Small coefficients can round
 to zero on screen. For an unrounded table with frequencies in THz, use `--csv`:
 
 ```bash
-python examples/phbst/project_distortion.py examples/phbst/LAO_PHBST.nc --csv > projection.csv
+phononkit-project examples/phbst/LAO_PHBST.nc --demo --csv > projection.csv
 ```
 
 ### Projection formula and units
@@ -180,8 +180,7 @@ Warnings and the reconstruction residual go to stderr in either format.
 ### Use your own distorted structure
 
 ```bash
-python examples/phbst/project_distortion.py modes_PHBST.nc \
-  --distorted distorted.extxyz
+phononkit-project modes_PHBST.nc --distorted distorted.extxyz
 ```
 
 For an unstrained cell, the script infers the integer supercell matrix.
@@ -197,7 +196,7 @@ Pass its nine entries in row-major order. For example, for the non-diagonal
 reference matrix `[[1, 0, 0], [1, 2, 0], [0, 0, 1]]`:
 
 ```bash
-python examples/phbst/project_distortion.py modes_PHBST.nc \
+phononkit-project modes_PHBST.nc \
   --distorted strained.extxyz --supercell-matrix 1 0 0 1 2 0 0 0 1
 ```
 

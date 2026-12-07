@@ -21,10 +21,9 @@ THZ_TO_CM_INV = 1e10 / c
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phbst", type=Path, help="ABINIT/anaddb *_PHBST.nc file")
-    parser.add_argument(
-        "--distorted", type=Path,
-        help="Distorted supercell structure, in any atom order (default: make a 1x2x1 demo)",
-    )
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--distorted", type=Path, help="Distorted supercell structure, in any atom order")
+    source.add_argument("--demo", action="store_true", help="Generate the worked example's 1x2x1 distortion")
     parser.add_argument(
         "--supercell-matrix", type=int, nargs=9, metavar="N",
         help="Nine row-major entries of the unstrained reference matrix; required for strained input",
@@ -36,7 +35,8 @@ def main() -> None:
 
     primitive, modes = load_from_phbst(args.phbst)
     inverse_cell = np.linalg.inv(primitive.cell.array)
-    if args.distorted is None:
+    distorted = None
+    if args.demo:
         matrix = np.diag([1, 2, 1])
     else:
         distorted = read(args.distorted)
@@ -53,10 +53,10 @@ def main() -> None:
     n_cells = round(abs(np.linalg.det(matrix)))
     if n_cells == 0:
         parser.error("supercell matrix is singular")
-    if args.distorted is not None and len(distorted) != n_cells * len(primitive):
+    if distorted is not None and len(distorted) != n_cells * len(primitive):
         parser.error("reference supercell matrix does not match the distorted structure's atom count")
     reference = build_supercell(primitive, matrix)
-    if args.distorted is None:
+    if distorted is None:
         distorted = reference.copy()
         # Same basis atom in both cells: +0.01 Å uniform and ±0.02 Å alternating.
         distorted.positions[::len(primitive), 0] += [0.03, -0.01]
@@ -148,7 +148,3 @@ def main() -> None:
     if total_squared:
         residual = np.linalg.norm(weighted - reconstruction) / np.sqrt(total_squared)
         print(f"Relative mass-weighted reconstruction residual: {residual:.2e}", file=sys.stderr)
-
-
-if __name__ == "__main__":
-    main()

@@ -93,7 +93,7 @@ Run this from the repository root with the `phbst` extra installed. Supply
 the distorted supercell:
 
 ```bash
-python examples/phbst/project_distortion.py modes_PHBST.nc \
+phononkit-project modes_PHBST.nc \
   --distorted strained.extxyz --supercell-matrix 1 0 0 1 2 0 0 0 1
 ```
 
