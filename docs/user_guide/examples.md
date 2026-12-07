@@ -92,7 +92,7 @@ path instead of downloading either sample.
 Use the `LAO_PHBST.nc` downloaded in the [multi-q example above](#multiple-q-points-symphon-band-path):
 
 ```bash
-python examples/phbst_project_distortion.py "$sample_dir/LAO_PHBST.nc" > projection.csv
+python examples/phbst_project_distortion.py "$sample_dir/LAO_PHBST.nc"
 ```
 
 The script makes a 1×2×1 supercell and shifts the same basis atom by
@@ -102,55 +102,66 @@ q-point coordinates or indices. The uniform and alternating components
 have amplitudes of `0.01 Å` and `0.02 Å`, so their squared weights are 20%
 at Γ and 80% at X.
 
-The full `projection.csv` output has 30 rows, with 15 bands at Γ and 15 at X:
+The terminal shows a separate table of 15 modes at each q-point:
 
-```csv
-qx,qy,qz,band,frequency_thz,Q_real_angstrom_sqrt_amu,Q_imag_angstrom_sqrt_amu,weight_percent
-0.0,0.0,0.0,1,-2.4594547117749768,1.6054070641226687e-06,0.0,2.8989451667522073e-09
-0.0,0.0,0.0,2,-2.459454711735966,3.2257956497391213e-06,0.0,1.1704243954560742e-08
-0.0,0.0,0.0,3,-2.4594547116165164,0.08740904031524052,0.0,8.59374307633451
-0.0,0.0,0.0,4,0.0,4.2680038651395234e-07,0.0,2.0488929573077493e-10
-0.0,0.0,0.0,5,0.0,1.1894704911244664e-06,0.0,1.5913913980417258e-09
-0.0,0.0,0.0,6,0.0,0.09821437289538544,0.0,10.849750655591082
-0.0,0.0,0.0,7,6.430566445137935,-1.37062018240823e-18,0.0,2.113021454071661e-33
-0.0,0.0,0.0,8,6.430566445156539,-5.0033916551753744e-18,0.0,2.8157796202475517e-32
-0.0,0.0,0.0,9,6.430566445205917,4.62576159205832e-17,0.0,2.4067786660340046e-30
-0.0,0.0,0.0,10,12.946795198691955,2.20628988718809e-08,0.0,5.475134725452191e-13
-0.0,0.0,0.0,11,12.946795198706083,4.1935403240045163e-07,0.0,1.9780228690296426e-10
-0.0,0.0,0.0,12,12.946795198735474,0.022226674132097463,0.0,0.5556721441552503
-0.0,0.0,0.0,13,24.033369858820855,5.838542889263314e-09,0.0,3.834233975578347e-14
-0.0,0.0,0.0,14,24.03336985883699,2.4744234059849047e-07,0.0,6.886803502903282e-11
-0.0,0.0,0.0,15,24.03336985886135,0.0008611446700097032,0.0,0.0008341072524317813
-0.0,0.5,0.0,1,-0.984915574934026,-6.574900931231542e-21,-9.312589243518556e-37,4.862370952587419e-38
-0.0,0.5,0.0,2,-0.9849155749339447,0.2616447546520535,3.7058963371169284e-17,77.00053217750383
-0.0,0.5,0.0,3,5.3125433061315395,3.828908123499594e-18,5.423206977301821e-34,1.6489958105345356e-32
-0.0,0.5,0.0,4,5.312543306131542,5.006800931547458e-17,7.091556357615565e-33,2.819618233012169e-30
-0.0,0.5,0.0,5,6.97118863270475,2.710341561807021e-19,3.838886386082413e-35,8.262618693436396e-35
-0.0,0.5,0.0,6,8.913518610722447,-4.277370274770297e-16,-6.058401917838586e-32,2.0578956803729484e-28
-0.0,0.5,0.0,7,9.06795208330393,4.321502975148939e-23,6.120910800501946e-39,2.1005803289908523e-42
-0.0,0.5,0.0,8,9.06795208330393,0.05164012357718254,7.314228220146905e-18,2.99946782249614
-0.0,0.5,0.0,9,11.41660356852387,-3.438677670547388e-17,-4.870490524739943e-33,1.330002932531573e-30
-0.0,0.5,0.0,10,12.281912373211103,-1.6861760634190946e-17,-2.3882740188959567e-33,3.1979782172348786e-31
-0.0,0.5,0.0,11,12.281912373211107,-3.6486660172106067e-17,-5.1679148112582565e-33,1.4974001941545482e-30
-0.0,0.5,0.0,12,19.05772772166594,7.336407502848577e-18,1.0391175519096273e-33,6.053918279601726e-32
-0.0,0.5,0.0,13,23.295589342949754,-2.2676461220269877e-19,-3.211859327611124e-35,5.783892662568365e-35
-0.0,0.5,0.0,14,23.891127456612825,-3.2070034282337815e-18,-4.542350666887227e-34,1.1568272491296389e-32
-0.0,0.5,0.0,15,23.891127456612843,1.0409333829264937e-17,1.4743621427075873e-33,1.2187525429325457e-31
+```text
+q = (0.000000, 0.000000, 0.000000)  [reduced coordinates]
+Index  Frequency (cm^-1)       Projection (Å√amu)
+-----  -----------------  -----------------------
+    1           -82.0386     0.000002  +0.000000i
+    2           -82.0386     0.000003  +0.000000i
+    3           -82.0386     0.087409  +0.000000i
+    4             0.0000     0.000000  +0.000000i
+    5             0.0000     0.000001  +0.000000i
+    6             0.0000     0.098214  +0.000000i
+    7           214.5006     0.000000  +0.000000i
+    8           214.5006     0.000000  +0.000000i
+    9           214.5006     0.000000  +0.000000i
+   10           431.8586     0.000000  +0.000000i
+   11           431.8586     0.000000  +0.000000i
+   12           431.8586     0.022227  +0.000000i
+   13           801.6669     0.000000  +0.000000i
+   14           801.6669     0.000000  +0.000000i
+   15           801.6669     0.000861  +0.000000i
+
+q = (0.000000, 0.500000, 0.000000)  [reduced coordinates]
+Index  Frequency (cm^-1)       Projection (Å√amu)
+-----  -----------------  -----------------------
+    1           -32.8532     0.000000  +0.000000i
+    2           -32.8532     0.261645  +0.000000i
+    3           177.2074     0.000000  +0.000000i
+    4           177.2074     0.000000  +0.000000i
+    5           232.5338     0.000000  +0.000000i
+    6           297.3230     0.000000  +0.000000i
+    7           302.4743     0.000000  +0.000000i
+    8           302.4743     0.051640  +0.000000i
+    9           380.8169     0.000000  +0.000000i
+   10           409.6805     0.000000  +0.000000i
+   11           409.6805     0.000000  +0.000000i
+   12           635.6974     0.000000  +0.000000i
+   13           777.0572     0.000000  +0.000000i
+   14           796.9222     0.000000  +0.000000i
+   15           796.9222     0.000000  +0.000000i
 ```
 
-Coordinates are reduced reciprocal coordinates, and band numbering starts
-at 1 within each q-point. `Q` is the complex mass-weighted coefficient in
-Å√amu. `weight_percent` is 100 × |Q|² divided by the squared mass-weighted
-norm of the entire distortion; summing it by q-point recovers 20% at Γ
-and 80% at X. If there is no internal displacement, all coefficients are
-zero and the weights are blank because the denominator is zero. Warnings
-and the reconstruction residual go to stderr, not into the CSV.
+The index starts at 1 within each q-point. The projection is the complex
+mass-weighted coefficient `Q`, in Å√amu. Small coefficients can round to
+zero on screen. For an unrounded table with frequencies in THz, use `--csv`:
+
+```bash
+python examples/phbst_project_distortion.py "$sample_dir/LAO_PHBST.nc" --csv > projection.csv
+```
+
+In the CSV, `weight_percent` is 100 × |Q|² divided by the squared
+mass-weighted norm of the entire distortion. If there is no internal
+displacement, the coefficients are zero and the weights are blank.
+Warnings and the reconstruction residual go to stderr in either format.
 
 To read your own distorted structure instead:
 
 ```bash
 python examples/phbst_project_distortion.py modes_PHBST.nc \
-  --distorted distorted.extxyz > projection.csv
+  --distorted distorted.extxyz
 ```
 
 For an unstrained cell, the script infers the integer supercell matrix.
@@ -167,7 +178,7 @@ reference matrix `[[1, 0, 0], [1, 2, 0], [0, 0, 1]]`:
 
 ```bash
 python examples/phbst_project_distortion.py modes_PHBST.nc \
-  --distorted strained.extxyz --supercell-matrix 1 0 0 1 2 0 0 0 1 > projection.csv
+  --distorted strained.extxyz --supercell-matrix 1 0 0 1 2 0 0 0 1
 ```
 
 The script maps the distorted fractional coordinates into the reference

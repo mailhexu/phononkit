@@ -1,4 +1,4 @@
-"""Write a CSV projection row for every commensurate PHBST mode."""
+"""Display the projection onto every commensurate PHBST mode."""
 
 import argparse
 import csv
@@ -9,9 +9,13 @@ from pathlib import Path
 import numpy as np
 from ase.geometry import find_mic
 from ase.io import read
+from scipy.constants import c
 
 from phononkit import build_supercell, load_from_phbst
 from phononkit.analysis import create_atom_mapping
+
+
+THZ_TO_CM_INV = 1e10 / c
 
 
 def main() -> None:
@@ -25,6 +29,7 @@ def main() -> None:
         "--supercell-matrix", type=int, nargs=9, metavar="N",
         help="Nine row-major entries of the unstrained reference matrix; required for strained input",
     )
+    parser.add_argument("--csv", action="store_true", help="Write full-precision CSV instead of tables")
     args = parser.parse_args()
     if args.supercell_matrix is not None and args.distorted is None:
         parser.error("--supercell-matrix requires --distorted")
@@ -89,12 +94,14 @@ def main() -> None:
     reconstruction = np.zeros(shape, dtype=complex)
     total_squared = np.vdot(weighted, weighted).real
 
-    table = csv.writer(sys.stdout, lineterminator="\n")
-    table.writerow([
-        "qx", "qy", "qz", "band", "frequency_thz",
-        "Q_real_angstrom_sqrt_amu", "Q_imag_angstrom_sqrt_amu", "weight_percent",
-    ])
-    for start in blocks.values():
+    table = None
+    if args.csv:
+        table = csv.writer(sys.stdout, lineterminator="\n")
+        table.writerow([
+            "qx", "qy", "qz", "band", "frequency_thz",
+            "Q_real_angstrom_sqrt_amu", "Q_imag_angstrom_sqrt_amu", "weight_percent",
+        ])
+    for q_index, start in enumerate(blocks.values()):
         qpoint = modes[start].qpoint
         bands = modes.modes[start:start + bands_per_qpoint]
         if total_squared:
@@ -107,9 +114,22 @@ def main() -> None:
         else:
             coefficients = np.zeros(len(bands), dtype=complex)
 
+        if table is None:
+            if q_index:
+                print()
+            coordinates = ", ".join(f"{coordinate:.6f}" for coordinate in qpoint)
+            print(f"q = ({coordinates})  [reduced coordinates]")
+            print(f"{'Index':>5}  {'Frequency (cm^-1)':>17}  {'Projection (Å√amu)':>23}")
+            print(f"{'-' * 5}  {'-' * 17}  {'-' * 23}")
         for band, (mode, coefficient) in enumerate(zip(bands, coefficients), start=1):
-            weight = 100 * abs(coefficient)**2 / total_squared if total_squared else ""
-            table.writerow([*qpoint, band, mode.frequency, coefficient.real, coefficient.imag, weight])
+            if table is None:
+                frequency = mode.frequency * THZ_TO_CM_INV
+                real = round(coefficient.real, 6) or 0.0
+                imag = round(coefficient.imag, 6) or 0.0
+                print(f"{band:5d}  {frequency:17.4f}  {real:11.6f} {imag:+10.6f}i")
+            else:
+                weight = 100 * abs(coefficient)**2 / total_squared if total_squared else ""
+                table.writerow([*qpoint, band, mode.frequency, coefficient.real, coefficient.imag, weight])
 
     if total_squared:
         residual = np.linalg.norm(weighted - reconstruction) / np.sqrt(total_squared)

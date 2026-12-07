@@ -93,14 +93,14 @@ the distorted supercell:
 
 ```bash
 python examples/phbst_project_distortion.py modes_PHBST.nc \
-  --distorted strained.extxyz --supercell-matrix 1 0 0 1 2 0 0 0 1 > projection.csv
+  --distorted strained.extxyz --supercell-matrix 1 0 0 1 2 0 0 0 1
 ```
 
 The nine numbers are example entries in row-major order for the
 **unstrained** supercell matrix. The script removes homogeneous strain,
-then writes one CSV row per mode at every commensurate q-point, with its
-complex coefficient (Å√amu) and weight. The PHBST file must contain all
-those q-points. See the
+then displays the mode indices, frequencies (cm⁻¹), and complex
+projections (Å√amu) in one table per commensurate q-point. The PHBST file
+must contain all those q-points. See the
 [distortion projection example](examples.md#4-project-a-distortion-onto-all-commensurate-phbst-modes)
 for a runnable sample and how to interpret the output.
 
