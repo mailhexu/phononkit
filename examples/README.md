@@ -43,7 +43,7 @@ Run these examples from the PhononKit repository root with `uv` and `curl`.
 
 #### Single q-point: 1T-MoS₂
 
-Without `--q-index`, the script prints the first stored q-point. Symphon's
+Without `--q`, the script prints the first stored q-point. Symphon's
 1T-MoS₂ sample contains only Γ.
 
 ```bash
@@ -56,6 +56,7 @@ uv run --locked --extra phbst python examples/phbst_modes.py "$sample_dir/run_PH
 ```text
 MoS2: 3 atoms, 9 modes (stored q-points: 1)
 
+Requested q (reduced coordinates): (0, 0, 0)
 q-point 0 (reduced coordinates): (0, 0, 0)
 Band  Frequency (THz)
    1           0.0000
@@ -66,19 +67,25 @@ from 6.4001 to 11.3152 THz.
 
 #### Multiple q-points: Symphon band path
 
-Pass zero-based indices in PHBST file order. In Symphon's 172-point sample,
-indices `0`, `20`, and `40` select Γ, X, and M, respectively.
+Pass `--q QX QY QZ` once per target in reduced reciprocal coordinates. The
+script finds the closest stored q-point by Euclidean distance in those
+coordinates, without wrapping or interpolation. Ties select the first
+occurrence in the file.
 
 ```bash
 sample_dir=$(mktemp -d)
 curl -fsSL -o "$sample_dir/LAO_PHBST.nc" \
   https://raw.githubusercontent.com/mailhexu/symphon/26605e2b7e0a62ba0a2317ca63163e900d7db002/examples/4_multi_kpoint_anaddb/LAO_PHBST.nc
-uv run --locked --extra phbst python examples/phbst_modes.py "$sample_dir/LAO_PHBST.nc" --q-index 0 20 40
+uv run --locked --extra phbst python examples/phbst_modes.py "$sample_dir/LAO_PHBST.nc" \
+  --q 0 0 0 --q 0 0.49 0 --q 0.5 0.5 0
 ```
 
-The script prints 15 bands at each selected q-point. Excerpt at X:
+The targets select Γ, X, and M, respectively, in Symphon's 172-point sample.
+The script prints 15 bands at each match. Excerpt showing the near-X target
+snapping to the stored X point:
 
 ```text
+Requested q (reduced coordinates): (0, 0.49, 0)
 q-point 20 (reduced coordinates): (0, 0.5, 0)
 Band  Frequency (THz)
    1          -0.9849
