@@ -1,124 +1,80 @@
-# User Guide - phononkit
+# Getting Started
 
-## Quick Start (5 Minutes)
+[Install Phonon Kit](installation.md), then start Python from the repository
+root. The first example uses a bundled Phonopy calculation and writes no files.
 
-### Installation
-```bash
-pip install phononkit
-```
+## Analyze a Phonopy calculation
 
-Or from source:
-```bash
-git clone https://github.com/phonontools/phonon_kit.git
-cd phonon_kit
-pip install -e .
-```
-
-### Your First Analysis
-
-Here's a complete example using real phonopy data:
+The bundled `examples/data/phonopy_params.yaml` describes BaTiO₃. The
+loader uses Phonopy to compute a mesh of modes. Select Γ (the origin
+in reduced reciprocal coordinates) to inspect one set of bands.
 
 ```python
+import numpy as np
 from phononkit import load_from_phonopy_yaml
-from phononkit import generate_thermal_structure
 
-# Load phonon data from phonopy YAML file
-structure, modes = load_from_phonopy_yaml('phonopy_params.yaml')
-
-print(f"Loaded {modes.n_modes} phonon modes")
-print(f"Structure: {structure.get_chemical_formula()}")
-
-# Filter modes by frequency
-low_freq = modes.filter_by_frequency(freq_max=5.0)
-print(f"Low-frequency modes: {low_freq.n_modes}")
-
-# Generate thermal displacements at 300K
-thermal = generate_thermal_structure(modes, temperature=300.0)
+structure, modes = load_from_phonopy_yaml("examples/data/phonopy_params.yaml")
+gamma = modes.filter_by_qpoint(np.zeros(3))
+stable = gamma.filter_by_frequency(freq_min=0.1)
+print(f"{structure.get_chemical_formula()}: {gamma.n_modes} Γ modes")
+print(f"Lowest Γ frequency: {gamma.frequencies.min():.4f} THz")
+print(f"Γ modes at or above 0.1 THz: {stable.n_modes}")
 ```
 
-## Real-World Examples
-
-### Example 1: Mode Analysis (BaTiO3)
-
-Analyze phonon modes for Barium Titanate (BaTiO3):
-
-```python
-from phononkit import load_from_phonopy_yaml
-from phononkit.analysis import generate_mode_summary
-
-# Load data
-structure, modes = load_from_phonopy_yaml('examples/data/phonopy_params.yaml')
-
-# Display all modes with frequencies
-summary = generate_mode_summary(modes)
-print(summary)
-
-# Output:
-# BaTiO3 Phonon Modes
-# Mode 1: -6.049 THz - Acoustic
-# Mode 2: -6.049 THz - Acoustic
-# ...
+```text
+BaO3Ti: 15 Γ modes
+Lowest Γ frequency: -6.0487 THz
+Γ modes at or above 0.1 THz: 9
 ```
 
-### Example 2: Thermal Displacements
+Negative frequencies represent imaginary modes, not acoustic modes. The
+`0.1 THz` cutoff is for this example: it excludes the imaginary and
+near-zero modes before generating displacements.
 
-Generate structures with thermal displacements at different temperatures:
+## Generate and inspect atomic displacements
+
+Continue in the same Python session. This writes a single-mode distortion
+(`displaced.vasp`), a 300 K displacement pattern using only the selected Γ
+modes (`thermal.vasp`), and the selected mode patterns (`stable_gamma.mcif`).
+The Γ-only thermal pattern illustrates the API; it is not a full-mesh
+thermal calculation.
 
 ```python
-from phononkit import load_from_phonopy_yaml, generate_thermal_structure
 from ase.io import write
-
-structure, modes = load_from_phonopy_yaml('phonopy_params.yaml')
-
-# Generate at room temperature (300K)
-thermal_300K = generate_thermal_structure(modes, temperature=300.0)
-write('thermal_300K.vasp', thermal_300K)
-
-# Generate at high temperature (800K)
-thermal_800K = generate_thermal_structure(modes, temperature=800.0)
-write('thermal_800K.vasp', thermal_800K)
-```
-
-### Example 3: MCIF Export for Visualization
-
-Export phonon modes to MCIF format for visualization in VESTA:
-
-```python
-from phononkit import load_from_phonopy_yaml
+from phononkit import (
+    generate_displaced_structure,
+    generate_mode_displacement,
+    generate_thermal_displacement,
+)
 from phononkit.io import save_mcif_file
 
-structure, modes = load_from_phonopy_yaml('phonopy_params.yaml')
-
-# Export all modes
-save_mcif_file(modes, filename='all_modes.mcif')
-
-# Or export only low-frequency modes
-low_freq = modes.filter_by_frequency(freq_max=10.0)
-save_mcif_file(low_freq, filename='low_freq.mcif')
+write("displaced.vasp", generate_mode_displacement(stable[0], amplitude=0.1))
+thermal = generate_thermal_displacement(stable, temperature=300, random_seed=42)
+write("thermal.vasp", generate_displaced_structure(structure, thermal))
+save_mcif_file(stable, filename="stable_gamma.mcif")
 ```
 
-## Common Tasks
+Both VASP files contain five atoms: `displaced.vasp` shows a single mode,
+whereas `thermal.vasp` combines the selected modes. View them in
+[VESTA](https://jp-minerals.org/vesta/) or with `ase gui displaced.vasp`.
+Open `stable_gamma.mcif` in a viewer that supports modulated CIF, such as VESTA.
 
-### Loading Phonopy Data
+## Use your own phonon data
 
-```python
-from phononkit import load_from_phonopy_yaml
+- **Phonopy:** Replace the sample path with a Phonopy YAML file and the
+  force constants or force data needed to build its dynamical matrix. A
+  structure-only YAML is not enough. Choose q-points and frequency bounds
+  appropriate to your calculation.
+- **ABINIT:** Install the [`phbst` extra](installation.md) and pass a PHBST
+  NetCDF file from `anaddb`. The loader uses the stored q-points and masses;
+  it does not interpolate, load separate directional Γ corrections, or
+  provide a force-constant model.
 
-# Basic loading
-structure, modes = load_from_phonopy_yaml('phonopy_params.yaml')
+### Loading ABINIT phonon bands
 
-# The structure is an ASE Atoms object
-print(f"Formula: {structure.get_chemical_formula()}")
-print(f"Atoms: {len(structure)}")
-
-# modes is a PhononModeCollection
-print(f"Number of modes: {modes.n_modes}")
-```
-
-### Loading ABINIT Phonon Bands
-
-Install the optional NetCDF reader with `pip install 'phononkit[phbst]'`.
-Pass an existing ABINIT/anaddb `*_PHBST.nc` file:
+In Python, pass your own `run_PHBST.nc` or download the MoS₂ sample from
+the [PHBST worked example](examples.md#3-abinit-phbst-modes-phbst_modespy).
+Replace `run_PHBST.nc` with its path if you downloaded it elsewhere.
 
 ```python
 from phononkit import load_from_phbst
@@ -127,163 +83,25 @@ structure, modes = load_from_phbst("run_PHBST.nc")
 print(structure.get_chemical_formula(), modes.n_modes)
 ```
 
-Frequencies are in THz. Eigenvectors use the same phase convention as the
-Phonopy loader, following [Symphon's PHBST conversion](https://github.com/mailhexu/symphon/blob/main/symphon/io_phbst.py),
-with masses taken from the file. The loader imports only the stored q-points;
-a band path is not a full q-mesh and the file does not supply force constants.
-Separate direction-dependent Γ data are not imported.
+For the MoS₂ sample this prints `MoS2 9`. Frequencies are in THz.
 
-For runnable single- and multi-q-point examples using Symphon data, see the
-[PHBST modes example](../../examples/README.md#3-abinit-phbst-modes-phbst_modespy).
+### Projecting a strained supercell
 
-### Projecting a Strained Supercell
-
-From the PhononKit repository root, install the checkout with
-`python -m pip install -e '.[phbst]'`. Given `modes_PHBST.nc` for the
-unstrained reference and `strained.extxyz` for the distorted supercell, run:
+Run this from the repository root with the `phbst` extra installed. Supply
+`modes_PHBST.nc` for the unstrained reference and `strained.extxyz` for
+the distorted supercell:
 
 ```bash
 python examples/phbst_project_distortion.py modes_PHBST.nc \
   --distorted strained.extxyz --supercell-matrix 1 0 0 1 2 0 0 0 1
 ```
 
-The nine numbers are the rows of the **unstrained** supercell matrix.
-The script removes homogeneous strain, then reports mode coefficients
-at every commensurate q-point. The PHBST file must contain all those points.
-For sample data and output, see the
-[distortion projection example](../../examples/README.md#4-project-a-distortion-onto-all-commensurate-phbst-modes).
+The nine numbers are example entries in row-major order for the
+**unstrained** supercell matrix. The script removes homogeneous strain,
+then reports complex mode coefficients (Å√amu) at every commensurate
+q-point. The PHBST file must contain all those points. See the
+[distortion projection example](examples.md#4-project-a-distortion-onto-all-commensurate-phbst-modes)
+for a runnable sample and how to interpret the output.
 
-### Filtering Modes
-
-```python
-# By frequency range
-optical = modes.filter_by_frequency(freq_min=5.0, freq_max=15.0)
-
-# By q-point (e.g., Gamma point only)
-gamma_modes = modes.filter_by_qpoint([0.0, 0.0, 0.0])
-
-# By gauge convention
-r_gauge = modes.filter_by_gauge('r')
-```
-
-### Generating Displacements
-
-```python
-from phononkit import generate_mode_displacement
-
-# Get first mode
-mode = modes[0]
-
-# Generate displacement with 1.0 Å amplitude
-displaced_structure = generate_mode_displacement(mode, amplitude=1.0)
-
-# Save to file
-from ase.io import write
-write('displaced.vasp', displaced_structure)
-```
-
-### Working with Supercells
-
-```python
-from phononkit import build_supercell, is_commensurate_qpoint
-import numpy as np
-
-# Build 2x2x2 supercell
-supercell_matrix = np.diag([2, 2, 2])
-supercell = build_supercell(structure, supercell_matrix)
-
-# Check if q-point is commensurate
-q_point = np.array([0.5, 0.0, 0.0])
-if is_commensurate_qpoint(q_point, supercell_matrix):
-    print("Q-point is commensurate with supercell")
-```
-
-## Understanding the Output
-
-### Mode Frequencies
-- **Acoustic modes**: Low frequency (< 3 THz), correspond to translations
-- **Optical modes**: Higher frequency, involve internal atomic displacements
-- **Soft modes**: Very low frequency (< 1 THz), often indicate phase transitions
-
-### Thermal Displacements
-The amplitude of thermal displacements depends on:
-- Temperature (higher T = larger displacements)
-- Mode frequency (lower freq = larger displacements)
-- Atomic mass (lighter atoms = larger displacements)
-
-### MCIF Files
-MCIF (Modulated Crystal Information File) format allows visualization of:
-- Individual phonon mode displacements
-- Thermal ellipsoids
-- Supercell modulations
-
-Open these files in:
-- **VESTA** (recommended)
-- **Jmol**
-- **Ovito**
-
-## Sample Data
-
-The `examples/data/` directory contains sample phonopy data:
-
-- **phonopy_params.yaml**: BaTiO3 (Barium Titanate) phonon data
-  - 5 atoms per primitive cell
-  - 15 phonon modes per q-point
-  - Includes force constants and eigenvectors
-
-You can use your own phonopy YAML files by replacing the path in the examples.
-
-## Troubleshooting
-
-### "File not found" error
-Make sure the YAML file path is correct:
-```python
-from pathlib import Path
-
-yaml_path = Path('/path/to/phonopy_params.yaml')
-if yaml_path.exists():
-    structure, modes = load_from_phonopy_yaml(str(yaml_path))
-```
-
-### Import errors
-If you get import errors, ensure phononkit is installed:
-```bash
-python -c "import phononkit; print(phononkit.__version__)"
-```
-
-### Complex eigenvector warning
-Phonon eigenvectors can be complex. When saving structures:
-```python
-# ASE might warn about complex displacements
-# This is normal - the real part is used for visualization
-displaced = generate_mode_displacement(mode, amplitude=1.0)
-# Warning is expected and safe to ignore
-```
-
-### Memory issues with large systems
-For large supercells, process modes individually:
-```python
-# Instead of loading all at once
-for mode in modes:
-    displaced = generate_mode_displacement(mode, amplitude=1.0)
-    # Process and save immediately
-    # Don't accumulate all in memory
-```
-
-## Next Steps
-
-- **Examples**: See `examples/` directory for complete scripts
-- **API Reference**: See `docs/api/` for detailed function documentation
-- **Methodology**: See `docs/methodology/` for mathematical background
-- **GitHub**: Report issues at https://github.com/phonontools/phonon_kit
-
-## Getting Help
-
-If you encounter issues:
-
-1. Check the examples in the `examples/` directory
-2. Review the API documentation
-3. Open an issue on GitHub with:
-   - The error message
-   - Your code snippet
-   - The phonopy version used
+See the [API reference](../api/index.md) for units and public entry points,
+or the [phonon conventions](../methodology/phonon_modes.md) for normalization.

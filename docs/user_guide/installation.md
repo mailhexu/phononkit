@@ -1,32 +1,29 @@
-# Installation Guide
+# Installation
 
-## Requirements
-- Python 3.9, 3.10, 3.11, 3.12, 3.13, or 3.14
-- numpy
-- scipy
-- ase (Atomic Simulation Environment)
-- phonopy >= 2.0.0
+Phonon Kit requires Python 3.9 through 3.14. Installing it also installs
+NumPy, SciPy, ASE, and Phonopy.
 
-## Installing from Source
+Clone the repository and install into a virtual environment:
 
 ```bash
-git clone https://github.com/phonontools/phonon_kit.git
-cd phonon_kit
-pip install .
+git clone https://github.com/mailhexu/phononkit.git
+cd phononkit
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install .
 ```
 
-## Developer Installation
-For developers, we recommend using `uv` and installing in editable mode with development dependencies.
+For ABINIT PHBST files, use `python -m pip install '.[phbst]'` instead of
+the last command. The extra installs the NetCDF reader. If you already
+installed the package, run that command in the same environment to add it.
+
+Check that the environment can import the installed package. Run this
+from outside the checkout so the source tree cannot mask an install failure:
 
 ```bash
-uv venv
-source .venv/bin/activate
-uv pip install -e '.[dev]'
+python -c 'import phononkit; from importlib.metadata import version; print(version("phononkit"))'
 ```
 
-## Verifying Installation
-
-```python
-import phononkit
-print(phononkit.__version__)
-```
+The command prints the installed release number. Return to the repository
+root and follow the [first phonon analysis](getting_started.md). Developers
+can follow the [editable install and test instructions](../development.md).
